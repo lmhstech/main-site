@@ -462,6 +462,91 @@
     .reveal-delay-3 { transition-delay: 0.3s; }
     .reveal-delay-4 { transition-delay: 0.4s; }
 
+    .badge-general   { background: rgba(136,136,150,0.15); color: var(--silver); border: 1px solid rgba(136,136,150,0.3); }
+    .badge-special   { background: rgba(204,0,0,0.2);      color: #ff9090;       border: 1px solid rgba(204,0,0,0.3); }
+    .badge-ap        { background: rgba(59,130,246,0.2);   color: #93c5fd;       border: 1px solid rgba(59,130,246,0.3); }
+    .badge-exam      { background: rgba(245,158,11,0.2);   color: #fcd34d;       border: 1px solid rgba(245,158,11,0.3); }
+    .badge-field-trip{ background: rgba(34,197,94,0.2);    color: #86efac;       border: 1px solid rgba(34,197,94,0.3); }
+    .badge-info      { background: rgba(168,85,247,0.2);   color: #d8b4fe;       border: 1px solid rgba(168,85,247,0.3); }
+
+    /* ── Event Detail Modal ───────────────────────────────────────────────── */
+    .ev-modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .ev-modal-overlay.show { opacity: 1; pointer-events: all; }
+    .ev-modal {
+      background: var(--gray-dark);
+      border: 1.5px solid rgba(204,0,0,0.4);
+      border-radius: 16px;
+      padding: 40px 36px 36px;
+      max-width: 560px; width: 100%;
+      position: relative;
+      transform: translateY(24px) scale(0.97);
+      transition: transform 0.3s cubic-bezier(0.34,1.4,0.64,1);
+      box-shadow: 0 0 60px rgba(204,0,0,0.25), 0 24px 64px rgba(0,0,0,0.6);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .ev-modal-overlay.show .ev-modal { transform: translateY(0) scale(1); }
+    .ev-modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px; color: var(--gray); cursor: pointer;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      padding: 5px 10px; transition: background 0.15s, color 0.15s;
+      line-height: 1;
+    }
+    .ev-modal-close:hover { background: rgba(204,0,0,0.3); color: #fff; border-color: var(--red); }
+    .ev-modal-eyebrow {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ev-modal-badge {
+      font-family: var(--font-mono); font-size: 0.58rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      border-radius: 4px; padding: 2px 8px;
+    }
+    .ev-modal-title {
+      font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.8rem);
+      letter-spacing: 0.04em; line-height: 1; margin-bottom: 20px; color: var(--white);
+    }
+    .ev-modal-meta {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      margin-bottom: 20px; padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .ev-modal-meta-item {
+      display: flex; align-items: center; gap: 7px;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.08em; color: var(--silver);
+    }
+    .ev-modal-desc {
+      font-size: 1rem; font-weight: 500; color: var(--silver);
+      line-height: 1.75; margin-bottom: 20px;
+    }
+    .ev-modal-tag {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(204,0,0,0.12); color: var(--red-bright);
+      border: 1px solid rgba(204,0,0,0.3); border-radius: 4px;
+      padding: 4px 12px; margin-bottom: 24px;
+    }
+    .ev-modal-cta {
+      display: inline-block;
+      background: var(--red); color: #fff;
+      font-family: var(--font-display); font-size: 1.1rem;
+      letter-spacing: 0.1em; padding: 11px 28px;
+      border-radius: 6px; text-decoration: none;
+      transition: background 0.2s;
+    }
+    .ev-modal-cta:hover { background: var(--red-bright); }
+
     /* ── Modal ────────────────────────────────────────────────────────────── */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 100;
@@ -811,7 +896,7 @@
       </div>
 
       <div class="form-row">
-        <input type="text" id="wl-name" name="name" placeholder="Your First Name *"
+        <input type="text" id="wl-name" name="name" placeholder="Your Full Name *"
                required autocomplete="name"
                maxlength="100" pattern="[A-Za-z\s\-'\.]{2,100}" />
         <input type="email" id="wl-email" name="email" placeholder="Email Address *"
@@ -827,7 +912,7 @@
           <option value="12">12th Grade</option>
         </select>
         <select id="wl-year" name="schoolYear" autocomplete="off">
-          <option value="">Your Grad Year…</option>
+          <option value="">School Year…</option>
           <option value="2026-2027">2026–2027</option>
           <option value="2027-2028">2027–2028</option>
           <option value="2028-2029">2028–2029</option>
@@ -1285,12 +1370,18 @@
         return;
       }
       const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-      grid.innerHTML = upcoming.map(ev => {
-        const d = new Date(ev.date);
-        const mon = MONTHS[d.getUTCMonth()];
-        const day = d.getUTCDate();
+      const FULL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const TYPE_LABELS = { general:'General', special:'Special', ap:'AP / College Board', exam:'Exam', 'field-trip':'Field Trip', info:'Info Session' };
+
+      // Store events for modal lookup
+      window._eventsData = upcoming;
+
+      grid.innerHTML = upcoming.map((ev, i) => {
+        const d = new Date(ev.date + 'T00:00:00');
+        const mon = MONTHS[d.getMonth()];
+        const day = d.getDate();
         const special = ev.type === 'special' || ev.type === 'ap';
-        const cardInner = `
+        return `<div class="event-card${special ? ' event-special' : ''} reveal" style="cursor:pointer;" data-ev-idx="${i}" role="button" tabindex="0" aria-label="View details for ${ev.title}">
           <div class="event-date-block">
             <span class="event-month">${mon}</span>
             <span class="event-day">${day}</span>
@@ -1300,13 +1391,25 @@
             <div class="event-meta">${ev.time ? ev.time + ' &nbsp;·&nbsp; ' : ''}${ev.location || ''}</div>
             ${ev.description ? `<div class="event-desc">${ev.description}</div>` : ''}
             ${ev.tag ? `<span class="event-tag">${ev.tag}</span>` : ''}
-            ${ev.slug ? `<div style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.1em;color:rgba(255,255,255,0.35);margin-top:8px;">TAP FOR DETAILS →</div>` : ''}
-          </div>`;
-        return ev.slug
-          ? `<a href="/events/${ev.slug}" class="event-card${special ? ' event-special' : ''} reveal" style="text-decoration:none;cursor:pointer;">${cardInner}</a>`
-          : `<div class="event-card${special ? ' event-special' : ''} reveal">${cardInner}</div>`;
+            <div style="font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.1em;color:rgba(255,255,255,0.35);margin-top:8px;">TAP FOR DETAILS →</div>
+          </div>
+        </div>`;
       }).join('');
+
       document.querySelectorAll('#eventsGrid .reveal').forEach(el => revealObserver.observe(el));
+
+      // Open modal on card click
+      grid.addEventListener('click', e => {
+        const card = e.target.closest('[data-ev-idx]');
+        if (!card) return;
+        openEventModal(window._eventsData[parseInt(card.dataset.evIdx)], FULL_MONTHS, TYPE_LABELS);
+      });
+      grid.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('[data-ev-idx]');
+          if (card) openEventModal(window._eventsData[parseInt(card.dataset.evIdx)], FULL_MONTHS, TYPE_LABELS);
+        }
+      });
     } catch {
       grid.innerHTML = '<div class="events-empty">Events coming soon — stay tuned!</div>';
     }
@@ -1428,7 +1531,62 @@
     if (e.key === 'Escape') closeModal();
   });
 
+  // ── Event Modal ────────────────────────────────────────────────────────────
+  const TYPE_BADGE_CLASS = { general:'badge-general', special:'badge-special', ap:'badge-ap', exam:'badge-exam', 'field-trip':'badge-field-trip', info:'badge-info' };
+
+  function openEventModal(ev, FULL_MONTHS, TYPE_LABELS) {
+    const overlay = document.getElementById('evModal');
+    document.getElementById('evModalBadge').textContent = TYPE_LABELS[ev.type] || ev.type || 'Event';
+    document.getElementById('evModalBadge').className = 'ev-modal-badge ' + (TYPE_BADGE_CLASS[ev.type] || 'badge-general');
+    document.getElementById('evModalTitle').textContent = ev.title;
+
+    const d = new Date(ev.date + 'T00:00:00');
+    const dateStr = `${FULL_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    let metaHTML = `<div class="ev-modal-meta-item">📅 <span>${dateStr}</span></div>`;
+    if (ev.time)     metaHTML += `<div class="ev-modal-meta-item">🕐 <span>${ev.time}</span></div>`;
+    if (ev.location) metaHTML += `<div class="ev-modal-meta-item">📍 <span>${ev.location}</span></div>`;
+    document.getElementById('evModalMeta').innerHTML = metaHTML;
+
+    const tagEl = document.getElementById('evModalTag');
+    if (ev.tag) { tagEl.textContent = ev.tag; tagEl.style.display = 'inline-block'; }
+    else { tagEl.style.display = 'none'; }
+
+    document.getElementById('evModalDesc').textContent = ev.description || '';
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('evModalClose').focus();
+  }
+
+  function closeEventModal() {
+    document.getElementById('evModal').classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('evModalClose').addEventListener('click', closeEventModal);
+  document.getElementById('evModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('evModal')) closeEventModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeEventModal();
+  });
+
 })();
 </script>
+<!-- ── Event Detail Modal ─────────────────────────────────────────────────── -->
+<div class="ev-modal-overlay" id="evModal" role="dialog" aria-modal="true" aria-labelledby="evModalTitle">
+  <div class="ev-modal" id="evModalBox">
+    <button class="ev-modal-close" id="evModalClose" aria-label="Close">✕ ESC</button>
+    <div class="ev-modal-eyebrow">
+      <span>// LMHS CTE · Event</span>
+      <span class="ev-modal-badge badge-general" id="evModalBadge"></span>
+    </div>
+    <div class="ev-modal-title" id="evModalTitle"></div>
+    <div class="ev-modal-meta" id="evModalMeta"></div>
+    <div class="ev-modal-tag" id="evModalTag" style="display:none;"></div>
+    <div class="ev-modal-desc" id="evModalDesc"></div>
+    <a class="ev-modal-cta" href="#waitlist-section" id="evModalCta">⚡ JOIN THE WAITLIST</a>
+  </div>
+</div>
+
 </body>
 </html>
