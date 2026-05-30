@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event — LMHS CTE</title>
+  <meta name="description" content="LMHS CTE event details." />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline';
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data:;
+             connect-src https://settings-api.lmhstech.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --red:        #CC0000;
+      --red-bright: #FF1A1A;
+      --red-dark:   #8B0000;
+      --black:      #0A0A0B;
+      --gray-dark:  #1A1A1C;
+      --gray-mid:   #2E2E32;
+      --gray:       #888896;
+      --silver:     #C0C0CC;
+      --white:      #F5F5F7;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'Rajdhani', sans-serif;
+      --font-mono:    'Space Mono', monospace;
+      --glow: 0 0 40px rgba(204,0,0,0.4);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .bg-canvas::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(204,0,0,0.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(139,0,0,0.08) 0%, transparent 60%),
+        linear-gradient(180deg, #0A0A0B 0%, #0D0D10 50%, #0A0A0B 100%);
+    }
+    .grid-lines {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(204,0,0,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(204,0,0,0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPan 20s linear infinite;
+    }
+    @keyframes gridPan { to { transform: translateY(60px); } }
+
+    nav {
+      position: relative; z-index: 9;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 40px;
+      border-bottom: 1px solid rgba(204,0,0,0.2);
+      background: rgba(10,10,11,0.85);
+      backdrop-filter: blur(12px);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+    .nav-title { font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0.12em; line-height: 1.1; color: var(--white); }
+    .nav-title small {
+      display: block; font-family: var(--font-body);
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.22em; text-transform: uppercase; color: var(--red);
+    }
+    .nav-back {
+      font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.12em;
+      color: var(--gray); text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 5px;
+      padding: 6px 14px; transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-back:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+
+    .event-hero {
+      position: relative; z-index: 5;
+      padding: clamp(48px, 8vw, 96px) clamp(20px, 5vw, 60px) clamp(32px, 5vw, 64px);
+      max-width: 900px; margin: 0 auto;
+    }
+
+    .event-eyebrow {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 18px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .event-type-badge {
+      font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.14em;
+      text-transform: uppercase; border-radius: 4px; padding: 3px 10px;
+    }
+    .badge-general   { background: rgba(136,136,150,0.15); color: var(--silver); border: 1px solid rgba(136,136,150,0.3); }
+    .badge-special   { background: rgba(204,0,0,0.2);      color: #ff9090;       border: 1px solid rgba(204,0,0,0.3); }
+    .badge-ap        { background: rgba(59,130,246,0.2);   color: #93c5fd;       border: 1px solid rgba(59,130,246,0.3); }
+    .badge-exam      { background: rgba(245,158,11,0.2);   color: #fcd34d;       border: 1px solid rgba(245,158,11,0.3); }
+    .badge-field-trip{ background: rgba(34,197,94,0.2);    color: #86efac;       border: 1px solid rgba(34,197,94,0.3); }
+    .badge-info      { background: rgba(168,85,247,0.2);   color: #d8b4fe;       border: 1px solid rgba(168,85,247,0.3); }
+
+    .event-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      line-height: 0.95; letter-spacing: 0.04em;
+      margin-bottom: 28px;
+    }
+    .event-title .red { color: var(--red); }
+
+    .event-meta-bar {
+      display: flex; flex-wrap: wrap; gap: 20px;
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .event-meta-item {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      letter-spacing: 0.1em; color: var(--silver);
+    }
+    .event-meta-icon { font-size: 1rem; }
+    .event-meta-label { color: var(--gray); font-size: 0.62rem; display: block; letter-spacing: 0.15em; text-transform: uppercase; }
+
+    .event-description {
+      font-size: 1.1rem; font-weight: 500; color: var(--silver);
+      line-height: 1.75; margin-bottom: 36px; max-width: 680px;
+    }
+
+    .event-tag {
+      display: inline-block;
+      font-family: var(--font-mono); font-size: 0.68rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(204,0,0,0.12); color: var(--red-bright);
+      border: 1px solid rgba(204,0,0,0.3); border-radius: 5px;
+      padding: 5px 14px; margin-bottom: 36px;
+    }
+
+    .event-divider {
+      width: 80px; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      margin: 36px 0;
+    }
+
+    .cta-box {
+      background: var(--gray-dark);
+      border: 1px solid rgba(204,0,0,0.2);
+      border-radius: 14px; padding: 32px 36px;
+      max-width: 560px; margin-bottom: 48px;
+    }
+    .cta-box h3 {
+      font-family: var(--font-display); font-size: 1.6rem;
+      letter-spacing: 0.08em; margin-bottom: 10px;
+    }
+    .cta-box p {
+      color: var(--silver); font-size: 0.95rem; font-weight: 500;
+      line-height: 1.65; margin-bottom: 20px;
+    }
+    .btn-cta {
+      display: inline-block;
+      background: var(--red); color: #fff;
+      font-family: var(--font-display); font-size: 1.15rem;
+      letter-spacing: 0.12em; padding: 13px 36px;
+      border-radius: 6px; text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-cta:hover { background: var(--red-bright); transform: translateY(-2px); }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      letter-spacing: 0.12em; color: var(--gray);
+      text-decoration: none; transition: color 0.2s;
+      margin-bottom: 48px;
+    }
+    .back-link:hover { color: var(--white); }
+
+    /* Loading / error states */
+    .state-box {
+      position: relative; z-index: 5;
+      max-width: 900px; margin: 80px auto;
+      padding: 0 clamp(20px, 5vw, 60px);
+      text-align: center;
+    }
+    .state-title {
+      font-family: var(--font-display); font-size: 3rem;
+      letter-spacing: 0.06em; color: var(--red); margin-bottom: 12px;
+    }
+    .state-sub {
+      font-family: var(--font-mono); font-size: 0.8rem;
+      color: var(--gray); letter-spacing: 0.1em;
+    }
+
+    footer {
+      position: relative; z-index: 5;
+      border-top: 1px solid rgba(204,0,0,0.15);
+      padding: 28px 40px;
+      text-align: center;
+      font-family: var(--font-mono); font-size: 0.68rem;
+      color: var(--gray); letter-spacing: 0.06em; line-height: 1.8;
+    }
+    footer a { color: var(--red); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      nav { padding: 14px 20px; }
+      .event-hero { padding: 40px 20px 32px; }
+      .cta-box { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-canvas" aria-hidden="true">
+  <div class="grid-lines"></div>
+</div>
+
+<nav>
+  <a class="nav-brand" href="/">
+    <img src="/fl_logo_lakemary.png" alt="Lake Mary Rams" width="48" height="48" style="filter:drop-shadow(0 0 8px rgba(204,0,0,0.6));" />
+    <div class="nav-title">
+      LMHS <span style="color:var(--red)">CTE</span>
+      <small>Computer Science Program</small>
+    </div>
+  </a>
+  <a class="nav-back" href="/#events-section">← All Events</a>
+</nav>
+
+<div id="loading-state" class="state-box">
+  <div class="state-title">LOADING</div>
+  <div class="state-sub">Fetching event details…</div>
+</div>
+
+<div id="error-state" class="state-box" style="display:none;">
+  <div class="state-title">NOT FOUND</div>
+  <div class="state-sub">This event doesn't exist or may have been removed.</div>
+  <a href="/" style="display:inline-block;margin-top:24px;font-family:var(--font-mono);font-size:0.75rem;letter-spacing:0.15em;color:var(--red);text-decoration:none;">← BACK TO HOME</a>
+</div>
+
+<article id="event-content" style="display:none;">
+  <div class="event-hero">
+    <a class="back-link" href="/#events-section">← Back to all events</a>
+    <div class="event-eyebrow">
+      <span>// LMHS CTE · Event</span>
+      <span class="event-type-badge" id="ev-type-badge"></span>
+    </div>
+    <h1 class="event-title" id="ev-title">—</h1>
+    <div class="event-meta-bar">
+      <div class="event-meta-item" id="ev-date-wrap">
+        <span class="event-meta-icon">📅</span>
+        <div>
+          <span class="event-meta-label">Date</span>
+          <span id="ev-date">—</span>
+        </div>
+      </div>
+      <div class="event-meta-item" id="ev-time-wrap" style="display:none;">
+        <span class="event-meta-icon">🕐</span>
+        <div>
+          <span class="event-meta-label">Time</span>
+          <span id="ev-time">—</span>
+        </div>
+      </div>
+      <div class="event-meta-item" id="ev-location-wrap" style="display:none;">
+        <span class="event-meta-icon">📍</span>
+        <div>
+          <span class="event-meta-label">Location</span>
+          <span id="ev-location">—</span>
+        </div>
+      </div>
+    </div>
+    <div id="ev-tag-wrap" style="display:none;">
+      <span class="event-tag" id="ev-tag"></span>
+    </div>
+    <p class="event-description" id="ev-desc"></p>
+    <div class="event-divider"></div>
+    <div class="cta-box">
+      <h3>INTERESTED?</h3>
+      <p>Sign up for the LMHS CTE Computer Science Program waitlist and be the first to know about upcoming events and course availability.</p>
+      <a class="btn-cta" href="/#waitlist-section">⚡ JOIN THE WAITLIST</a>
+    </div>
+  </div>
+</article>
+
+<footer>
+  © 2026 Lake Mary High School CTE Computer Science Program<br/>
+  <a href="/">lmhstech.com</a> — Powered by RamNation
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  const SETTINGS_API = 'https://settings-api.lmhstech.com';
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const TYPE_LABELS = {
+    general: 'General', special: 'Special', ap: 'AP / College Board',
+    exam: 'Exam', 'field-trip': 'Field Trip', info: 'Info Session',
+  };
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Get slug from path: /events/open-house → open-house
+  const slug = location.pathname.replace(/^\/events\//, '').replace(/\/$/, '');
+
+  if (!slug) {
+    showError();
+  } else {
+    loadEvent(slug);
+  }
+
+  async function loadEvent(slug) {
+    try {
+      const r = await fetch(`${SETTINGS_API}/events/slug/${encodeURIComponent(slug)}`, {
+        method: 'GET', headers: { 'Accept': 'application/json' }, mode: 'cors',
+      });
+      if (!r.ok) { showError(); return; }
+      const { event } = await r.json();
+      if (!event) { showError(); return; }
+      renderEvent(event);
+    } catch {
+      showError();
+    }
+  }
+
+  function renderEvent(ev) {
+    // Update page title and meta
+    document.title = `${ev.title} — LMHS CTE`;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.content = ev.description || `${ev.title} — LMHS CTE Computer Science Program`;
+
+    // Type badge
+    const badge = document.getElementById('ev-type-badge');
+    badge.textContent = TYPE_LABELS[ev.type] || ev.type || 'Event';
+    badge.className = `event-type-badge badge-${ev.type || 'general'}`;
+
+    // Title
+    document.getElementById('ev-title').textContent = ev.title;
+
+    // Date
+    const d = new Date(ev.date + 'T00:00:00');
+    document.getElementById('ev-date').textContent =
+      `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+
+    // Time
+    if (ev.time) {
+      document.getElementById('ev-time').textContent = ev.time;
+      document.getElementById('ev-time-wrap').style.display = 'flex';
+    }
+
+    // Location
+    if (ev.location) {
+      document.getElementById('ev-location').textContent = ev.location;
+      document.getElementById('ev-location-wrap').style.display = 'flex';
+    }
+
+    // Tag
+    if (ev.tag) {
+      document.getElementById('ev-tag').textContent = ev.tag;
+      document.getElementById('ev-tag-wrap').style.display = 'block';
+    }
+
+    // Description
+    document.getElementById('ev-desc').textContent = ev.description || '';
+
+    // Show content
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('event-content').style.display = 'block';
+  }
+
+  function showError() {
+    document.getElementById('loading-state').style.display = 'none';
+    document.getElementById('error-state').style.display = 'block';
+    document.title = 'Event Not Found — LMHS CTE';
+  }
+})();
+</script>
+</body>
+</html>
