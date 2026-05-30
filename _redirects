@@ -1,1 +1,1 @@
-/events/* /event.html 200
+/events/:slug  /event.html  200
