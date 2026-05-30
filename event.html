@@ -317,7 +317,7 @@
   }
 
   // Get slug from path: /events/open-house → open-house
-  const slug = location.pathname.replace(/^\/events\//, '').replace(/\/$/, '');
+  const slug = location.pathname.replace(/^\/events\//, '').replace(/\/$/, '').trim();
 
   if (!slug) {
     showError();
