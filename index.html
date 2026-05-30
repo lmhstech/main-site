@@ -1267,7 +1267,7 @@
   async function loadEvents() {
     const grid = document.getElementById('eventsGrid');
     try {
-      const r = await fetch(`${API_BASE}/events`, {
+      const r = await fetch(`${SETTINGS_API}/events`, {
         method: 'GET', headers: { 'Accept': 'application/json' }, mode: 'cors',
       });
       if (!r.ok) throw new Error('fetch failed');
