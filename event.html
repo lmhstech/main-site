@@ -317,7 +317,12 @@
   }
 
   // Get slug from path: /events/open-house → open-house
-  const slug = location.pathname.replace(/^\/events\//, '').replace(/\/$/, '').trim();
+  // Works whether URL is /events/slug or rewritten from _redirects splat
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  // pathParts: ['events', 'orientation-2026'] or ['event'] if rewrite stripped it
+  const slug = pathParts.length >= 2 && pathParts[0] === 'events'
+    ? pathParts.slice(1).join('/')
+    : '';
 
   if (!slug) {
     showError();
