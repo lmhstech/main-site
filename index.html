@@ -15,7 +15,7 @@
              script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com;
              style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
              font-src   https://fonts.gstatic.com;
-             img-src    'self' data: https://lmhstech.com;
+             img-src    'self' data: https: blob:;
              connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
              frame-src  https://challenges.cloudflare.com;
              form-action 'none';" />
@@ -196,6 +196,8 @@
     .form-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
     }
+    /* Name/email row hidden — not collected */
+    .form-row-identity { display: none !important; }
     .waitlist-form input,
     .waitlist-form select {
       background: rgba(0,0,0,0.35);
@@ -846,6 +848,100 @@
       white-space: nowrap;
     }
 
+    /* ── Classroom Photo Gallery ──────────────────────────────────────────── */
+    .classroom-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .gallery-item {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--gray-dark);
+      border: 1px solid rgba(204,0,0,0.18);
+      aspect-ratio: 16 / 10;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .gallery-item:hover { transform: translateY(-4px); box-shadow: var(--glow); }
+    .gallery-item img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block; transition: transform 0.4s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.04); }
+    .gallery-placeholder {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px;
+      color: rgba(255,255,255,0.2);
+      font-family: var(--font-mono); font-size: 0.7rem;
+      letter-spacing: 0.1em; text-align: center; padding: 20px;
+      height: 100%; width: 100%;
+    }
+    .gallery-placeholder-icon { font-size: 2rem; opacity: 0.3; }
+    .gallery-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.75));
+      color: var(--white); font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 0.08em;
+      padding: 24px 14px 12px;
+      text-transform: uppercase;
+    }
+
+    /* ── Blog / Updates Post ─────────────────────────────────────────────── */
+    .blog-post-card {
+      background: var(--gray-dark);
+      border: 1px solid rgba(204,0,0,0.2);
+      border-radius: 10px;
+      padding: 32px 36px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .blog-post-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--red-dark), var(--red), var(--red-dark));
+    }
+    .blog-post-card:hover { border-color: rgba(204,0,0,0.45); box-shadow: var(--glow); }
+    .blog-post-label {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--red); margin-bottom: 10px;
+    }
+    .blog-post-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      letter-spacing: 0.05em; line-height: 1.1; margin-bottom: 16px;
+    }
+    .blog-post-body {
+      color: var(--gray); font-size: 0.95rem; line-height: 1.7;
+      font-weight: 500; max-width: 780px;
+    }
+    .blog-post-body p { margin-bottom: 14px; }
+    .blog-post-body p:last-child { margin-bottom: 0; }
+    .blog-post-body ul { margin: 10px 0 14px 20px; }
+    .blog-post-body li { margin-bottom: 6px; }
+    .blog-post-body strong { color: var(--silver); }
+    .blog-post-meta {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .blog-post-pill {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: rgba(204,0,0,0.15); color: var(--red-bright);
+      border: 1px solid rgba(204,0,0,0.3); border-radius: 4px;
+      padding: 4px 10px;
+    }
+    .blog-coming-soon {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      background: rgba(255,200,0,0.1); color: #FFD060;
+      border: 1px solid rgba(255,200,0,0.25); border-radius: 4px;
+      padding: 4px 10px; margin-bottom: 14px; display: inline-block;
+    }
+
     /* Diagonal WIP watermark behind content sections */
     .section::after {
       content: 'WORK IN PROGRESS';
@@ -1077,15 +1173,15 @@
 </div>
 
 <!-- ── WAITLIST BANNER ──────────────────────────────────────────────────────── -->
-<section id="waitlist-section" aria-label="Join the waitlist">
+<section id="waitlist-section" aria-label="Tell us your interests">
   <div class="waitlist-inner">
     <div class="waitlist-headline">
-      📋 JOIN <span>RAMNATION</span> — GET ON THE LIST
+      📋 WHAT INTERESTS <span>YOU</span> — LET US KNOW
     </div>
     <p class="privacy-note">
-      <strong>🔒 Your information is private.</strong>
-      We only collect what's needed for class planning. Your data is never sold, shared, or used for marketing.
-      Submissions are encrypted in transit and stored securely.
+      <strong>📊 Anonymous class planning only.</strong>
+      No name or email collected — just your course interests and entering grade.
+      This helps us plan which activities, projects, and tools to prioritize for next year.
     </p>
 
     <form class="waitlist-form" id="waitlistForm" novalidate autocomplete="on">
@@ -1095,12 +1191,12 @@
         <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
       </div>
 
-      <div class="form-row">
+      <!-- Name/email intentionally not collected per 1-240 guidelines -->
+      <div class="form-row form-row-identity" aria-hidden="true" style="display:none;">
         <input type="text" id="wl-name" name="name" placeholder="Your Full Name *"
-               required autocomplete="name"
-               maxlength="100" pattern="[A-Za-z\s\-'\.]{2,100}" />
+               autocomplete="name" maxlength="100" tabindex="-1" />
         <input type="email" id="wl-email" name="email" placeholder="Email Address *"
-               required autocomplete="email" maxlength="254" />
+               autocomplete="email" maxlength="254" tabindex="-1" />
       </div>
 
       <div class="form-row">
@@ -1122,11 +1218,17 @@
       <!-- grades/years above are defaults, overwritten by loadFormConfig() -->
 
       <div>
-        <div class="courses-label" id="courses-label">Which class activities interest you? (select all that apply)</div>
-        <div class="courses-grid" role="group" aria-label="Class activity selection" id="courses-grid">
+        <div class="courses-label" id="courses-label">Which courses or activities interest you? (select all that apply)</div>
+        <div class="courses-grid" role="group" aria-label="Course interest selection" id="courses-grid">
+          <label class="course-check"><input type="checkbox" value="Foundations of Programming" /> Foundations of Programming</label>
+          <label class="course-check"><input type="checkbox" value="Foundations of Web Design" /> Foundations of Web Design</label>
+          <label class="course-check"><input type="checkbox" value="User Interface Design" /> User Interface Design</label>
+          <label class="course-check"><input type="checkbox" value="Web Scripting Fundamentals" /> Web Scripting Fundamentals</label>
+          <label class="course-check"><input type="checkbox" value="AP Computer Science" /> AP Computer Science</label>
           <label class="course-check"><input type="checkbox" value="Python Programming" /> Python Programming</label>
           <label class="course-check"><input type="checkbox" value="Minecraft EDU Python" /> Python in Minecraft EDU</label>
           <label class="course-check"><input type="checkbox" value="Codrones Python" /> Flying Codrones w/ Python</label>
+          <label class="course-check"><input type="checkbox" value="AI Projects" /> Building with AI</label>
         </div>
       </div>
 
@@ -1146,7 +1248,7 @@
       <div id="form-message" role="alert" aria-live="polite"></div>
 
       <button type="submit" class="btn-join" id="joinBtn">
-        <span>⚡ COUNT ME IN — I'M COMING</span>
+        <span>⚡ SUBMIT MY INTERESTS</span>
       </button>
 
       <div class="waitlist-count" id="countDisplay" aria-live="polite">Loading…</div>
@@ -1217,25 +1319,37 @@
       <span class="course-card-icon" aria-hidden="true">🖥️</span>
       <h3>AP Computer Science</h3>
       <p>A College Board AP course covering computational thinking, algorithms, data, the internet, and the societal impact of computing. Earn college credit while mastering the skills every great developer needs.</p>
-      <div class="tag-list"><span class="tag">AP Exam</span><span class="tag">Algorithms</span><span class="tag">College Credit</span><span class="tag">CS Principles</span></div>
+      <div class="tag-list"><span class="tag">AP Exam</span><span class="tag">Algorithms</span><span class="tag">College Credit</span><span class="tag">CS Principles</span><span class="tag">AI Projects</span></div>
     </div>
     <div class="course-card reveal reveal-delay-1">
       <span class="course-card-icon" aria-hidden="true">⚙️</span>
       <h3>Foundations of Programming</h3>
-      <p>Start from zero and reach hero. Variables, loops, functions, and problem-decomposition — the fundamental skills that power every programmer.</p>
-      <div class="tag-list"><span class="tag">Variables</span><span class="tag">Loops</span><span class="tag">Functions</span></div>
+      <p>Start from zero and reach hero. Variables, loops, functions, and problem-decomposition — the fundamental skills that power every programmer. Build real applications using Python and JavaScript.</p>
+      <div class="tag-list"><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">AI Projects</span></div>
     </div>
     <div class="course-card reveal reveal-delay-2">
       <span class="course-card-icon" aria-hidden="true">🎨</span>
       <h3>Foundations of Web Design</h3>
-      <p>Design and build real websites from scratch. Learn how the web works, how to structure content, and how to make it beautiful across every device.</p>
-      <div class="tag-list"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">UX Design</span><span class="tag">Responsive</span></div>
+      <p>Design and build real websites from scratch. Learn HTML and CSS, then level up with WordPress and Elementor — the platform that powers 40% of the entire web.</p>
+      <div class="tag-list"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">WordPress</span><span class="tag">Elementor</span><span class="tag">AI Projects</span></div>
     </div>
     <div class="course-card reveal reveal-delay-3">
+      <span class="course-card-icon" aria-hidden="true">🖱️</span>
+      <h3>User Interface Design</h3>
+      <p>Go beyond looks — learn how to build interactive, conversion-driven interfaces. You'll work with JavaScript for interactivity and WooCommerce to build real online storefronts.</p>
+      <div class="tag-list"><span class="tag">JavaScript</span><span class="tag">WooCommerce</span><span class="tag">UX</span><span class="tag">AI Projects</span></div>
+    </div>
+    <div class="course-card reveal">
+      <span class="course-card-icon" aria-hidden="true">🗄️</span>
+      <h3>Web Scripting Fundamentals</h3>
+      <p>Unlock the back end. Learn how databases are queried with SQL and how PHP drives the logic behind nearly every major website. Build real server-side applications that talk to data.</p>
+      <div class="tag-list"><span class="tag">SQL</span><span class="tag">PHP</span><span class="tag">Databases</span><span class="tag">Back End</span><span class="tag">AI Projects</span></div>
+    </div>
+    <div class="course-card reveal reveal-delay-1">
       <span class="course-card-icon" aria-hidden="true">🐍</span>
       <h3>Python Programming</h3>
       <p>The world's most popular language. From scripts to automation to AI — Python is the key that unlocks nearly every field in modern tech and science.</p>
-      <div class="tag-list"><span class="tag">Python</span><span class="tag">Scripting</span><span class="tag">Automation</span><span class="tag">Data</span></div>
+      <div class="tag-list"><span class="tag">Python</span><span class="tag">Scripting</span><span class="tag">Automation</span><span class="tag">AI Projects</span></div>
     </div>
   </div>
 </div>
@@ -1298,11 +1412,118 @@
 <div class="section" style="padding-top:0;">
   <div class="section-label">// languages &amp; tools</div>
   <div class="section-title">YOUR <span class="dim">TOOLKIT</span></div>
-  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; margin-bottom:32px;">
     <div class="course-card reveal" style="text-align:center;padding:24px 16px;"><span style="font-size:2.5rem;">🟠</span><h3 style="font-size:1.3rem;margin-top:10px;">HTML5</h3><p style="font-size:0.82rem;">Structure the web</p></div>
     <div class="course-card reveal reveal-delay-1" style="text-align:center;padding:24px 16px;"><span style="font-size:2.5rem;">🔵</span><h3 style="font-size:1.3rem;margin-top:10px;">CSS3</h3><p style="font-size:0.82rem;">Style everything</p></div>
     <div class="course-card reveal reveal-delay-2" style="text-align:center;padding:24px 16px;"><span style="font-size:2.5rem;">🟡</span><h3 style="font-size:1.3rem;margin-top:10px;">JavaScript</h3><p style="font-size:0.82rem;">Bring it to life</p></div>
     <div class="course-card reveal reveal-delay-3" style="text-align:center;padding:24px 16px;"><span style="font-size:2.5rem;">🐍</span><h3 style="font-size:1.3rem;margin-top:10px;">Python</h3><p style="font-size:0.82rem;">Power it all</p></div>
+    <div class="course-card reveal" style="text-align:center;padding:24px 16px;"><span style="font-size:2.5rem;">🗄️</span><h3 style="font-size:1.3rem;margin-top:10px;">SQL</h3><p style="font-size:0.82rem;">Query the data</p></div>
+    <div class="course-card reveal reveal-delay-1" style="text-align:center;padding:24px 16px;"><span style="font-size:2.5rem;">🐘</span><h3 style="font-size:1.3rem;margin-top:10px;">PHP</h3><p style="font-size:0.82rem;">Drive the back end</p></div>
+    <div class="course-card reveal reveal-delay-2" style="text-align:center;padding:24px 16px;"><span style="font-size:2rem;">🛒</span><h3 style="font-size:1.3rem;margin-top:10px;">WooCommerce</h3><p style="font-size:0.82rem;">Build storefronts</p></div>
+    <div class="course-card reveal reveal-delay-3" style="text-align:center;padding:24px 16px;"><span style="font-size:2rem;">🌐</span><h3 style="font-size:1.3rem;margin-top:10px;">WordPress</h3><p style="font-size:0.82rem;">Launch real sites</p></div>
+    <div class="course-card reveal" style="text-align:center;padding:24px 16px; border-color:rgba(204,0,0,0.4);"><span style="font-size:2rem;">🤖</span><h3 style="font-size:1.3rem;margin-top:10px;">AI</h3><p style="font-size:0.82rem;">Every level builds with it</p></div>
+  </div>
+
+  <!-- Per-course language breakdown -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:8px;">
+    <div class="course-card reveal" style="padding:20px 22px;">
+      <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;color:var(--red);margin-bottom:8px;">FOUNDATIONS OF PROGRAMMING</div>
+      <div class="tag-list"><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">AI Apps</span></div>
+    </div>
+    <div class="course-card reveal reveal-delay-1" style="padding:20px 22px;">
+      <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;color:var(--red);margin-bottom:8px;">FOUNDATIONS OF WEB DESIGN</div>
+      <div class="tag-list"><span class="tag">WordPress</span><span class="tag">Elementor</span><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">AI Apps</span></div>
+    </div>
+    <div class="course-card reveal reveal-delay-2" style="padding:20px 22px;">
+      <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;color:var(--red);margin-bottom:8px;">USER INTERFACE DESIGN</div>
+      <div class="tag-list"><span class="tag">JavaScript</span><span class="tag">WooCommerce</span><span class="tag">AI Apps</span></div>
+    </div>
+    <div class="course-card reveal reveal-delay-3" style="padding:20px 22px;">
+      <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;color:var(--red);margin-bottom:8px;">WEB SCRIPTING FUNDAMENTALS</div>
+      <div class="tag-list"><span class="tag">SQL</span><span class="tag">PHP</span><span class="tag">AI Apps</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Classroom Gallery ─────────────────────────────────────────────────────── -->
+<div class="section" style="padding-top:0;" id="classroom-section">
+  <div class="section-label">// inside the lab</div>
+  <div class="section-title">THE <span class="dim">CLASSROOM</span></div>
+  <div class="classroom-gallery" id="classroomGallery">
+    <!-- Photos loaded dynamically from settings CMS, or show placeholders -->
+    <div class="gallery-item">
+      <div class="gallery-placeholder">
+        <span class="gallery-placeholder-icon">📷</span>
+        <span>CLASSROOM PHOTO</span>
+        <span style="opacity:0.5;font-size:0.6rem;">coming soon</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-placeholder">
+        <span class="gallery-placeholder-icon">🚁</span>
+        <span>CODRONE LAB</span>
+        <span style="opacity:0.5;font-size:0.6rem;">coming soon</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-placeholder">
+        <span class="gallery-placeholder-icon">🎮</span>
+        <span>SIMULATOR SETUP</span>
+        <span style="opacity:0.5;font-size:0.6rem;">coming soon</span>
+      </div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-placeholder">
+        <span class="gallery-placeholder-icon">💡</span>
+        <span>CLASSROOM LIGHTING</span>
+        <span style="opacity:0.5;font-size:0.6rem;">coming soon</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Upcoming Changes Blog Post ────────────────────────────────────────────── -->
+<div class="section" style="padding-top:0;" id="updates-section">
+  <div class="section-label">// what's next</div>
+  <div class="section-title">UPCOMING <span class="dim">CHANGES</span></div>
+  <div class="blog-post-card reveal">
+    <div class="blog-coming-soon">🚧 IN PROGRESS — 2026–2027</div>
+    <div class="blog-post-label">// classroom upgrade · lmhs cte lab</div>
+    <div class="blog-post-title">THE LAB IS LEVELING UP</div>
+    <div class="blog-post-body">
+      <p>
+        The LMHS CTE Computer Science lab is going through a major upgrade for the 2026–2027 school year.
+        We're building the kind of space that matches the quality of work students produce in it.
+        Here's a look at what's coming.
+      </p>
+      <p>
+        <strong>🎮 Simulators</strong><br/>
+        The classroom is getting dedicated simulator stations — hands-on setups designed for projects that go beyond the screen.
+        Whether it's drone flight simulation, coding physical hardware, or interactive builds, students will have real equipment to work with.
+      </p>
+      <p>
+        <strong>💡 New Lighting</strong><br/>
+        A full lighting overhaul is in the works. The new setup creates a focused, professional environment
+        that's easier on the eyes and better suited for long coding sessions and project work.
+      </p>
+      <p>
+        <strong>🏫 Room Layout</strong><br/>
+        The physical layout is being reimagined to support collaborative project work alongside individual focus time —
+        no more one-size-fits-all rows.
+      </p>
+      <p>
+        <strong>🤖 AI Integration Across Every Level</strong><br/>
+        Every course — from Foundations of Programming to Web Scripting Fundamentals — will have students
+        building real applications with AI tools woven in. This isn't a separate class; it's built into how we teach.
+      </p>
+    </div>
+    <div class="blog-post-meta">
+      <span class="blog-post-pill">🏗 In Progress</span>
+      <span class="blog-post-pill">📅 Fall 2026</span>
+      <span class="blog-post-pill">🚁 Simulators</span>
+      <span class="blog-post-pill">💡 New Lighting</span>
+      <span class="blog-post-pill">🤖 AI for All</span>
+    </div>
   </div>
 </div>
 
@@ -1335,8 +1556,8 @@
 <div class="modal-overlay" id="successModal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-icon" aria-hidden="true">🐏</div>
-    <h2 id="modal-title">YOU'RE IN!</h2>
-    <p id="modalMessage">Welcome to the LMHS CTE Program!</p>
+    <h2 id="modal-title">RESPONSE LOGGED!</h2>
+    <p id="modalMessage">Thanks for letting us know — your input helps shape the 2026–2027 classroom!</p>
     <div class="modal-position" id="modalPosition"></div>
     <button class="btn-close-modal" id="closeModalBtn">GO RAMS! ⚡</button>
   </div>
@@ -1532,6 +1753,27 @@
 
   loadFormConfig();
 
+  // ── Load Classroom Photos (CMS-driven from settings API) ──────────────────
+  async function loadClassroomPhotos() {
+    try {
+      const r = await fetch(`${SETTINGS_API}/homepage-images`, {
+        method: 'GET', headers: { 'Accept': 'application/json' }, mode: 'cors',
+      });
+      if (!r.ok) return; // silently keep placeholders
+      const { images } = await r.json();
+      if (!images || !Array.isArray(images) || images.length === 0) return;
+      const gallery = document.getElementById('classroomGallery');
+      if (!gallery) return;
+      gallery.innerHTML = images.map(img => `
+        <div class="gallery-item">
+          <img src="${escAttr(img.url)}" alt="${escAttr(img.caption || 'LMHS CTE Classroom')}" loading="lazy" />
+          ${img.caption ? `<div class="gallery-caption">${escHtml(img.caption)}</div>` : ''}
+        </div>
+      `).join('');
+    } catch { /* keep placeholders on error */ }
+  }
+  loadClassroomPhotos();
+
   // ── Allowed values (used for client-side validation — updated after config loads) ──
   function getAllowedValues() {
     if (formConfig) {
@@ -1641,10 +1883,11 @@
       : '';
 
     // Collect & sanitise inputs
-    const name       = sanitise(document.getElementById('wl-name').value, 100);
-    const email      = sanitise(document.getElementById('wl-email').value.toLowerCase(), 254);
     const grade      = sanitise(document.getElementById('wl-grade').value, 10);
     const schoolYear = sanitise(document.getElementById('wl-year').value, 20);
+    // Name/email not collected per 1-240 guidelines — anonymous survey only
+    const name  = '';
+    const email = '';
 
     const { courses: ALLOWED_COURSES, grades: ALLOWED_GRADES, years: ALLOWED_YEARS } = getAllowedValues();
 
@@ -1667,13 +1910,11 @@
     });
 
     // Client-side validation (server re-validates too)
-    if (!name || name.length < 2) { showMsg('⚠ Please enter your full name.', 'error'); return; }
-    if (!isValidEmail(email))      { showMsg('⚠ Please enter a valid email address.', 'error'); return; }
     if (grade && !ALLOWED_GRADES.has(grade)) { showMsg('⚠ Invalid grade selection.', 'error'); return; }
     if (schoolYear && !ALLOWED_YEARS.has(schoolYear)) { showMsg('⚠ Invalid school year.', 'error'); return; }
 
     joinBtn.disabled = true;
-    joinBtn.querySelector('span').textContent = '⏳ SIGNING YOU UP…';
+    joinBtn.querySelector('span').textContent = '⏳ SUBMITTING…';
 
     try {
       const res = await fetch(`${API_BASE}/waitlist`, {
@@ -1784,7 +2025,7 @@
     <div class="ev-modal-meta" id="evModalMeta"></div>
     <div class="ev-modal-tag" id="evModalTag" style="display:none;"></div>
     <div class="ev-modal-desc" id="evModalDesc"></div>
-    <a class="ev-modal-cta" href="#waitlist-section" id="evModalCta">⚡ JOIN THE WAITLIST</a>
+    <a class="ev-modal-cta" href="#waitlist-section" id="evModalCta">📋 SHARE YOUR INTERESTS</a>
   </div>
 </div>
 
