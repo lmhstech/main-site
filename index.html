@@ -1388,7 +1388,8 @@
 <div class="section" style="padding-top:0;">
   <div class="section-label">// only in room 1-240</div>
   <div class="section-title">CLASS <span class="dim">ACTIVITIES</span></div>
-  <div class="specials-grid">
+  <div class="specials-grid" id="activitiesGrid">
+    <!-- Loaded dynamically from settings CMS -->
     <div class="special-card reveal">
       <div class="special-card-num" aria-hidden="true">01</div>
       <div class="special-card-icon" aria-hidden="true">⛏️</div>
@@ -1494,7 +1495,7 @@
 <div class="section" style="padding-top:0;" id="updates-section">
   <div class="section-label">// what's next for room 1-240</div>
   <div class="section-title">UPCOMING <span class="dim">CHANGES</span></div>
-  <div class="blog-post-card reveal">
+  <div class="blog-post-card reveal" id="roomUpdatesCard">
     <div class="blog-coming-soon">🚧 IN PROGRESS — 2026–2027</div>
     <div class="blog-post-label">// classroom upgrade · room 1-240 · lmhs</div>
     <div class="blog-post-title">ROOM 1-240 IS LEVELING UP</div>
@@ -1783,6 +1784,53 @@
     } catch { /* keep placeholders on error */ }
   }
   loadClassroomPhotos();
+
+  // ── Load Activities from settings CMS ────────────────────────────────────
+  async function loadActivities() {
+    try {
+      const r = await fetch(`${SETTINGS_API}/activities`, { mode: 'cors' });
+      if (!r.ok) return;
+      const { activities } = await r.json();
+      if (!activities || !activities.length) return;
+      const grid = document.getElementById('activitiesGrid');
+      if (!grid) return;
+      grid.innerHTML = activities.map((act, i) => `
+        <div class="special-card reveal${i % 2 === 1 ? ' reveal-delay-2' : ''}">
+          <div class="special-card-num" aria-hidden="true">${escHtml(act.num || String(i+1).padStart(2,'0'))}</div>
+          <div class="special-card-icon" aria-hidden="true">${escHtml(act.emoji || '⚡')}</div>
+          <h3>${escHtml(act.title)}</h3>
+          ${act.description ? `<p>${escHtml(act.description)}</p>` : ''}
+          ${act.bullets && act.bullets.length ? `<ul>${act.bullets.map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>` : ''}
+        </div>`).join('');
+    } catch { /* keep static fallback */ }
+  }
+  loadActivities();
+
+  // ── Load Room Updates blog post from settings CMS ─────────────────────────
+  async function loadRoomUpdates() {
+    try {
+      const r = await fetch(`${SETTINGS_API}/room-updates`, { mode: 'cors' });
+      if (!r.ok) return;
+      const { roomUpdates: ru } = await r.json();
+      if (!ru) return;
+      const card = document.getElementById('roomUpdatesCard');
+      if (!card) return;
+      card.innerHTML =
+        (ru.badge ? `<div class="blog-coming-soon">${escHtml(ru.badge)}</div>` : '') +
+        `<div class="blog-post-label">// classroom upgrade &middot; room 1-240 &middot; lmhs</div>` +
+        (ru.title ? `<div class="blog-post-title">${escHtml(ru.title)}</div>` : '') +
+        `<div class="blog-post-body">` +
+        (ru.intro ? `<p>${escHtml(ru.intro)}</p>` : '') +
+        (ru.sections || []).map(s =>
+          `<p><strong>${escHtml(s.emoji || '')} ${escHtml(s.heading)}</strong><br/>${escHtml(s.body)}</p>`
+        ).join('') +
+        `</div>` +
+        (ru.pills && ru.pills.length
+          ? `<div class="blog-post-meta">${ru.pills.map(p => `<span class="blog-post-pill">${escHtml(p)}</span>`).join('')}</div>`
+          : '');
+    } catch { /* keep static fallback */ }
+  }
+  loadRoomUpdates();
 
   // ── Allowed values (used for client-side validation — updated after config loads) ──
   function getAllowedValues() {

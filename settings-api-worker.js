@@ -502,6 +502,76 @@ async function handleSaveHomepageImages(request, env) {
   return respond({ success: true, images: sanitised, count: sanitised.length }, 200, env);
 }
 
+// ── Activities handlers ───────────────────────────────────────────────────────
+
+async function handleGetActivities(env, pub = false) {
+  const raw = await env.SETTINGS.get('homepage:activities');
+  const activities = raw ? JSON.parse(raw) : [];
+  return respond({ activities }, 200, env, pub);
+}
+
+async function handleSaveActivities(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return respond({ error: 'Invalid request.' }, 400, env); }
+  const { activities } = body;
+  if (!Array.isArray(activities)) return respond({ error: 'activities must be an array.' }, 400, env);
+
+  const sanitised = activities
+    .filter(a => a && typeof a.title === 'string')
+    .map((a, i) => ({
+      id:          sanitise(a.id || crypto.randomUUID(), 40),
+      num:         sanitise(a.num || String(i + 1).padStart(2, '0'), 4),
+      emoji:       sanitise(a.emoji || '⚡', 8),
+      title:       sanitise(a.title || '', 100),
+      description: sanitise(a.description || '', 600),
+      bullets: Array.isArray(a.bullets)
+        ? a.bullets.map(b => sanitise(b, 120)).filter(Boolean).slice(0, 12)
+        : [],
+    }))
+    .slice(0, 20);
+
+  await env.SETTINGS.put('homepage:activities', JSON.stringify(sanitised));
+  return respond({ success: true, activities: sanitised }, 200, env);
+}
+
+// ── Room Updates handlers ─────────────────────────────────────────────────────
+
+async function handleGetRoomUpdates(env, pub = false) {
+  const raw = await env.SETTINGS.get('homepage:room-updates');
+  const roomUpdates = raw ? JSON.parse(raw) : null;
+  return respond({ roomUpdates }, 200, env, pub);
+}
+
+async function handleSaveRoomUpdates(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return respond({ error: 'Invalid request.' }, 400, env); }
+  const { roomUpdates } = body;
+  if (!roomUpdates || typeof roomUpdates !== 'object') return respond({ error: 'roomUpdates object required.' }, 400, env);
+
+  const sanitised = {
+    badge: sanitise(roomUpdates.badge || '', 80),
+    title: sanitise(roomUpdates.title || '', 120),
+    intro: sanitise(roomUpdates.intro || '', 600),
+    sections: Array.isArray(roomUpdates.sections)
+      ? roomUpdates.sections
+          .filter(s => s && typeof s.heading === 'string')
+          .map(s => ({
+            emoji:   sanitise(s.emoji || '⚡', 8),
+            heading: sanitise(s.heading || '', 80),
+            body:    sanitise(s.body || '', 600),
+          }))
+          .slice(0, 20)
+      : [],
+    pills: Array.isArray(roomUpdates.pills)
+      ? roomUpdates.pills.map(p => sanitise(p, 40)).filter(Boolean).slice(0, 16)
+      : [],
+  };
+
+  await env.SETTINGS.put('homepage:room-updates', JSON.stringify(sanitised));
+  return respond({ success: true, roomUpdates: sanitised }, 200, env);
+}
+
+
 // ─── Main fetch handler ───────────────────────────────────────────────────────
 export default {
   async fetch(request, env) {
@@ -564,6 +634,12 @@ export default {
     if (method === 'PUT'    && path === '/form-config')              return handleSaveFormConfig(request, env);
     if (method === 'GET'    && path === '/homepage-images/admin')    return handleGetHomepageImages(env, false);
     if (method === 'PUT'    && path === '/homepage-images')          return handleSaveHomepageImages(request, env);
+    if (method === 'GET'    && path === '/activities')               return handleGetActivities(env, true);
+    if (method === 'GET'    && path === '/activities/admin')         return handleGetActivities(env, false);
+    if (method === 'PUT'    && path === '/activities')               return handleSaveActivities(request, env);
+    if (method === 'GET'    && path === '/room-updates')             return handleGetRoomUpdates(env, true);
+    if (method === 'GET'    && path === '/room-updates/admin')       return handleGetRoomUpdates(env, false);
+    if (method === 'PUT'    && path === '/room-updates')             return handleSaveRoomUpdates(request, env);
 
     return respond({ error: 'Not found.' }, 404, env);
   },
