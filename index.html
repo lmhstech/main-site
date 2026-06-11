@@ -502,14 +502,30 @@
       try {
         const r = await fetch(`${SETTINGS_API}/homepage-images`);
         const { images } = await r.json();
+        const gallery = document.getElementById('classroomGallery');
         if (images && images.length) {
-          document.getElementById('classroomGallery').innerHTML = images.map(img => `
+          gallery.innerHTML = images.map(img => `
             <div class="gallery-item">
               <img src="${img.url}" alt="${img.caption || 'Lab'}" loading="lazy" />
             </div>
           `).join('');
+        } else {
+          gallery.innerHTML = `
+            <div style="grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--primary); padding: 60px; border-radius: 8px; text-align: center;">
+              <div class="mono" style="margin-bottom: 20px;">// LABORATORY UPDATE</div>
+              <h3 style="font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 16px;">CLASSROOM IN PROGRESS</h3>
+              <p style="color: var(--text-dim); max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+                Room 1-240 is currently being professionally redone and waxed for the upcoming season. 
+                Images are temporarily offline as we install new equipment and simulators. 
+                <br/><br/>
+                <strong style="color: var(--primary);">Next year, our classroom will be more polished, focused, and powerful than ever.</strong>
+              </p>
+            </div>
+          `;
         }
-      } catch(e) {}
+      } catch(e) {
+        // Fallback already handled by the logic above
+      }
     }
     loadDynamic();
 
