@@ -1,182 +1,199 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LMHSTech - Service Status</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: "Segoe UI", Arial, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LMHSTech - Temporary Service Notice</title>
 
-        body {
-            background: #0f172a;
-            color: #e2e8f0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .container {
-            max-width: 850px;
-            width: 100%;
-            background: #111827;
-            border: 1px solid #334155;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0,0,0,.35);
-        }
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #020617, #0f172a);
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
 
-        .header {
-            background: linear-gradient(135deg, #dc2626, #991b1b);
-            padding: 24px;
-            text-align: center;
-            border-bottom: 1px solid #334155;
-        }
+.container {
+    width: 100%;
+    max-width: 760px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
 
-        .header h1 {
-            font-size: 2rem;
-            font-weight: 700;
-        }
+.header {
+    background: linear-gradient(135deg, #dc2626, #7f1d1d);
+    padding: 40px 30px;
+    text-align: center;
+}
 
-        .status {
-            display: inline-block;
-            margin-top: 12px;
-            padding: 8px 16px;
-            background: rgba(0,0,0,.25);
-            border-radius: 999px;
-            font-weight: 600;
-        }
+.header h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 18px;
+}
 
-        .content {
-            padding: 32px;
-            line-height: 1.8;
-        }
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(0,0,0,.25);
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
 
-        .alert {
-            background: #1e293b;
-            border-left: 4px solid #f59e0b;
-            padding: 18px;
-            border-radius: 6px;
-            margin-bottom: 24px;
-        }
+.status-dot {
+    width: 10px;
+    height: 10px;
+    background: #ef4444;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
 
-        .details {
-            display: grid;
-            gap: 15px;
-            margin-top: 24px;
-        }
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: .4; transform: scale(1.3); }
+    100% { opacity: 1; transform: scale(1); }
+}
 
-        .detail {
-            background: #1e293b;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid #334155;
-        }
+.content {
+    padding: 35px;
+}
 
-        .label {
-            color: #94a3b8;
-            font-size: 0.9rem;
-            margin-bottom: 4px;
-        }
+.alert {
+    background: rgba(30,41,59,.8);
+    border-left: 4px solid #f59e0b;
+    padding: 18px 20px;
+    border-radius: 8px;
+    margin-bottom: 28px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
 
-        .value {
-            font-weight: 600;
-            color: #f8fafc;
-        }
+.content p {
+    color: #cbd5e1;
+    line-height: 1.8;
+    margin-bottom: 18px;
+    font-size: 1rem;
+}
 
-        .footer {
-            text-align: center;
-            padding: 20px;
-            color: #94a3b8;
-            border-top: 1px solid #334155;
-            background: #0b1220;
-        }
+.details {
+    margin-top: 30px;
+    display: grid;
+    gap: 14px;
+}
 
-        .pulse {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            background: #ef4444;
-            border-radius: 50%;
-            margin-right: 8px;
-            animation: pulse 2s infinite;
-        }
+.detail {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+}
 
-        @keyframes pulse {
-            0% { opacity: 1; transform: scale(1); }
-            50% { opacity: .4; transform: scale(1.3); }
-            100% { opacity: 1; transform: scale(1); }
-        }
+.label {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+}
 
-        a {
-            color: #60a5fa;
-            text-decoration: none;
-        }
+.value {
+    color: #f8fafc;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
 
-        a:hover {
-            text-decoration: underline;
-        }
-    </style>
+.footer {
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid #1e293b;
+    background: #020617;
+    color: #94a3b8;
+}
+
+.footer small {
+    display: block;
+    margin-top: 8px;
+}
+</style>
 </head>
+
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>LMHSTech</h1>
-            <div class="status">
-                <span class="pulse"></span>
-                TEMPORARILY OFFLINE
-            </div>
-        </div>
 
-        <div class="content">
-            <div class="alert">
-                LMHSTech operations are currently paused while we work with
-                school-authorized officials to obtain the appropriate approvals
-                and permissions necessary for continued operation.
-            </div>
+<div class="container">
 
-            <p>
-                To ensure compliance with all applicable school policies and
-                administrative requirements, access to LMHSTech services,
-                applications, and related resources has been temporarily suspended.
-            </p>
+    <div class="header">
+        <h1>LMHSTech</h1>
 
-            <p style="margin-top: 16px;">
-                Our team is actively working through this process and expects to
-                return online once the necessary authorization steps have been
-                completed. We appreciate your patience and understanding during
-                this temporary interruption.
-            </p>
-
-            <div class="details">
-                <div class="detail">
-                    <div class="label">Current Status</div>
-                    <div class="value">Service Temporarily Unavailable</div>
-                </div>
-
-                <div class="detail">
-                    <div class="label">Reason</div>
-                    <div class="value">Administrative Review & Authorization Process</div>
-                </div>
-
-                <div class="detail">
-                    <div class="label">Estimated Return</div>
-                    <div class="value">To Be Announced</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="footer">
-            © 2026 LMHSTech • We look forward to returning soon.
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            TEMPORARILY OFFLINE
         </div>
     </div>
+
+    <div class="content">
+
+        <div class="alert">
+            LMHSTech is currently undergoing a temporary review and authorization process with school officials.
+        </div>
+
+        <p>
+            During this process, access to LMHSTech services and resources has been temporarily paused.
+        </p>
+
+        <p>
+            We expect to return to the previous version of the website in approximately
+            <strong>3 weeks</strong>, pending final approval and administrative review.
+        </p>
+
+        <p>
+            Thank you for your patience and support while we complete this process.
+            Additional updates will be posted when available.
+        </p>
+
+        <div class="details">
+
+            <div class="detail">
+                <div class="label">Status</div>
+                <div class="value">Temporarily Offline</div>
+            </div>
+
+            <div class="detail">
+                <div class="label">Reason</div>
+                <div class="value">Administrative Review & Authorization</div>
+            </div>
+
+            <div class="detail">
+                <div class="label">Expected Return</div>
+                <div class="value">Approximately 3 Weeks</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 LMHSTech
+        <small>Thank you for your patience and support.</small>
+    </div>
+
+</div>
+
 </body>
 </html>
 ```
