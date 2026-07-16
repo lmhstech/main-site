@@ -162,7 +162,39 @@
 
   <script src="/js/site.js"></script>
   <script>
+    // Turnstile callbacks — these are what actually unlock the submit button.
+    // The widget calls these by name (data-callback / data-expired-callback /
+    // data-error-callback), so they must exist in global scope before the
+    // widget resolves.
+    function onTurnstileSuccess() {
+      const btn = document.getElementById('joinBtn');
+      if (!btn) return;
+      btn.disabled = false;
+      btn.textContent = 'SUBMIT INTERESTS';
+    }
+    function onTurnstileExpired() {
+      const btn = document.getElementById('joinBtn');
+      if (!btn) return;
+      btn.disabled = true;
+      btn.textContent = 'VERIFYING...';
+    }
+
+    // Fallback: if the Turnstile script itself fails to load or gets blocked
+    // (slow mobile connection, a content blocker, etc.), the widget never
+    // calls back at all and the button would stay disabled forever with no
+    // explanation. After a few seconds, tell the person what's going on
+    // instead of leaving them stuck on a dead button.
+    setTimeout(() => {
+      const btn = document.getElementById('joinBtn');
+      const msg = document.getElementById('form-message');
+      if (btn && btn.disabled && typeof turnstile === 'undefined') {
+        msg.style.color = '#FF3333';
+        msg.textContent = 'Verification is taking a while to load — check your connection or try refreshing.';
+      }
+    }, 8000);
+
     async function loadFormConfig() {
+
       try {
         const r = await fetch(`${API_BASE}/waitlist/count`);
         const d = await r.json();
