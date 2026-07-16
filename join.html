@@ -102,12 +102,13 @@
           <div id="custom-fields-container"></div>
 
           <div style="display:flex; justify-content:center; margin: 20px 0;">
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAADYtX6FDJUQAavPj" data-theme="dark" id="turnstileWidget"></div>
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAADYtX6FDJUQAavPj" data-theme="dark" id="turnstileWidget"
+                 data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileExpired"></div>
           </div>
 
           <div id="form-message" style="text-align:center; font-family:var(--font-mono); font-size:0.8rem;"></div>
 
-          <button type="submit" class="btn-primary" id="joinBtn" style="width:100%;">SUBMIT INTERESTS</button>
+          <button type="submit" class="btn-primary" id="joinBtn" style="width:100%;" disabled>VERIFYING...</button>
 
           <div id="countDisplay" style="text-align:center; margin-top:16px; font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim);"></div>
         </form>
