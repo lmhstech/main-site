@@ -567,6 +567,9 @@
       <button class="nav-item" data-page="activities">⚡ Class Activities</button>
       <button class="nav-item" data-page="roomupdates">🏗 Room Updates</button>
       <hr class="nav-sep" />
+      <button class="nav-item" data-page="kiosk">📥 Kiosk Feedback</button>
+      <button class="nav-item" data-page="helpers">🙋 Student Helpers</button>
+      <hr class="nav-sep" />
       <button class="nav-item" data-page="formbuilder">🛠 Form Builder</button>
       <hr class="nav-sep" />
       <button class="nav-item" data-page="settings">⚙️ Settings</button>
@@ -598,7 +601,9 @@
   'use strict';
 
   const API = 'https://settings-api.lmhstech.com';
+  const MAIN_API = 'https://main-api.lmhstech.com';
   const SESSION_KEY = 'lmhs_admin_token';
+  const DATA_KEY_STORAGE = 'lmhs_data_key';
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
   let sessionToken = sessionStorage.getItem(SESSION_KEY) || '';
@@ -652,6 +657,50 @@
   }
 
   // ── Auth ───────────────────────────────────────────────────────────────────
+  // ── Main-API helper (kiosk + helpers use main-api.lmhstech.com's ADMIN_SECRET,
+  //    a separate, simpler credential from the settings-api session login above) ──
+  let dataKey = sessionStorage.getItem(DATA_KEY_STORAGE) || '';
+
+  async function apiMain(method, path, body) {
+    const headers = { 'Content-Type': 'application/json', 'X-Admin-Secret': dataKey };
+    const opts = { method, headers, mode: 'cors', credentials: 'omit' };
+    if (body) opts.body = JSON.stringify(body);
+    const r = await fetch(MAIN_API + path, opts);
+    let data;
+    try { data = await r.json(); } catch { data = {}; }
+    return { ok: r.ok, status: r.status, data };
+  }
+
+  function dataKeyGate(mainEl, onUnlocked) {
+    if (dataKey) { onUnlocked(); return; }
+    mainEl.innerHTML = `
+      <div class="settings-card" style="max-width:460px;">
+        <h3>Enter Data Key</h3>
+        <p style="color:var(--silver);font-size:0.88rem;margin-bottom:16px;line-height:1.5;">
+          This panel talks to main-api.lmhstech.com, which uses its own ADMIN_SECRET
+          (separate from your login password above). Enter it once per session.
+        </p>
+        <input class="form-input" type="password" id="dataKeyInput" placeholder="ADMIN_SECRET value" style="margin-bottom:14px;" />
+        <button class="btn-save" id="dataKeyUnlock">UNLOCK</button>
+        <div id="dataKeyErr" style="font-family:var(--font-mono);font-size:0.75rem;color:#ff9090;margin-top:10px;min-height:18px;"></div>
+      </div>`;
+    document.getElementById('dataKeyUnlock').addEventListener('click', async () => {
+      const val = document.getElementById('dataKeyInput').value.trim();
+      const errEl = document.getElementById('dataKeyErr');
+      if (!val) { errEl.textContent = 'Enter the key first.'; return; }
+      dataKey = val;
+      const test = await apiMain('GET', '/kiosk/admin');
+      if (test.ok) {
+        sessionStorage.setItem(DATA_KEY_STORAGE, dataKey);
+        onUnlocked();
+      } else {
+        dataKey = '';
+        errEl.textContent = 'That key was rejected — double check it.';
+      }
+    });
+  }
+
+
   async function checkSession() {
     if (!sessionToken) return false;
     const { ok, data } = await api('GET', '/auth/me');
@@ -716,7 +765,7 @@
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
     const main = document.getElementById('main-content');
     main.innerHTML = '<div class="loading">Loading…</div>';
-    const pages = { dashboard: renderDashboard, submissions: renderSubmissions, calendar: renderCalendar, settings: renderSettings, formbuilder: renderFormBuilder, homepage: renderHomepageImages, activities: renderActivities, roomupdates: renderRoomUpdates };
+    const pages = { dashboard: renderDashboard, submissions: renderSubmissions, calendar: renderCalendar, settings: renderSettings, formbuilder: renderFormBuilder, homepage: renderHomepageImages, activities: renderActivities, roomupdates: renderRoomUpdates, kiosk: renderKioskFeedback, helpers: renderHelpers };
     (pages[page] || renderDashboard)();
   }
 
@@ -1666,6 +1715,207 @@
     btn.disabled=false; btn.textContent='SAVE & PUBLISH TO SITE';
     if(ok){ roomUpdatesData=data.roomUpdates||roomUpdatesData; toast('Room updates saved! Live on lmhstech.com.','success'); }
     else{ errEl.textContent=data.error||'Failed.'; toast('Save failed.','error'); }
+  }
+
+  // ── Kiosk Feedback ───────────────────────────────────────────────────────────
+  let kioskEntries = [];
+
+  function renderKioskFeedback() {
+    dataKeyGate(document.getElementById('main-content'), loadKiosk);
+  }
+
+  async function loadKiosk() {
+    const { ok, data } = await apiMain('GET', '/kiosk/admin');
+    if (!ok) { document.getElementById('main-content').innerHTML = '<div class="loading">Failed to load kiosk feedback.</div>'; return; }
+    kioskEntries = data.entries || [];
+    drawKiosk(kioskEntries);
+  }
+
+  function drawKiosk(entries) {
+    const ROLE_LABELS = { student: 'Student', parent: 'Parent / Family', visitor: 'Visitor' };
+    document.getElementById('main-content').innerHTML = `
+      <div class="page-title">KIOSK <span>FEEDBACK</span></div>
+      <div class="page-sub">// ${entries.length} responses from the orientation-day kiosk — "what should we build next?"</div>
+      <div class="toolbar">
+        <input class="search-input" id="kioskSearch" placeholder="Search responses…" />
+        <select class="filter-select" id="kioskRole">
+          <option value="">All Roles</option>
+          <option value="student">Students</option>
+          <option value="parent">Parents / Family</option>
+          <option value="visitor">Visitors</option>
+        </select>
+        <button class="btn-export" id="kioskExport">⬇ Export CSV</button>
+      </div>
+      <div id="kioskCards"></div>
+    `;
+    fillKioskCards(entries, ROLE_LABELS);
+
+    document.getElementById('kioskSearch').addEventListener('input', filterKiosk);
+    document.getElementById('kioskRole').addEventListener('change', filterKiosk);
+    document.getElementById('kioskExport').addEventListener('click', exportKioskCsv);
+
+    function filterKiosk() {
+      const q = document.getElementById('kioskSearch').value.toLowerCase();
+      const r = document.getElementById('kioskRole').value;
+      const filtered = kioskEntries.filter(e =>
+        (!q || (e.response||'').toLowerCase().includes(q) || (e.name||'').toLowerCase().includes(q)) &&
+        (!r || e.role === r)
+      );
+      fillKioskCards(filtered, ROLE_LABELS);
+    }
+  }
+
+  function fillKioskCards(entries, ROLE_LABELS) {
+    const wrap = document.getElementById('kioskCards');
+    if (!entries.length) { wrap.innerHTML = '<div class="loading">No responses yet.</div>'; return; }
+    wrap.innerHTML = entries.map(e => {
+      const d = new Date(e.timestamp);
+      const dateStr = `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} · ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
+      return `<div class="act-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="td-pill pill-blue">${esc(ROLE_LABELS[e.role]||'Unspecified')}</span>
+            ${e.grade ? `<span class="td-pill pill-gray">Grade ${esc(e.grade)}</span>` : ''}
+            ${e.name ? `<span class="td-pill pill-green">${esc(e.name)}</span>` : ''}
+          </div>
+          <button class="btn-del" data-kiosk-del="${esc(e.id)}">DELETE</button>
+        </div>
+        <p style="font-size:1rem;font-weight:600;line-height:1.55;margin-bottom:8px;">${esc(e.response)}</p>
+        <div class="td-mono">${dateStr}</div>
+      </div>`;
+    }).join('');
+
+    wrap.querySelectorAll('[data-kiosk-del]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.kioskDel;
+        const yes = await confirm('DELETE RESPONSE', 'Remove this kiosk response permanently?');
+        if (!yes) return;
+        const { ok } = await apiMain('DELETE', `/kiosk/admin/${id}`);
+        if (ok) {
+          kioskEntries = kioskEntries.filter(x => x.id !== id);
+          toast('Response deleted.', 'success');
+          drawKiosk(kioskEntries);
+        } else toast('Delete failed.', 'error');
+      });
+    });
+  }
+
+  function exportKioskCsv() {
+    const header = 'Role,Grade,Name,Response,Submitted';
+    const lines = kioskEntries.map(e =>
+      [e.role||'', e.grade||'', e.name||'', e.response||'', e.timestamp]
+        .map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')
+    );
+    const csv = [header, ...lines].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `room1240-kiosk-feedback-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    toast('CSV exported!', 'success');
+  }
+
+  // ── Student Helpers ──────────────────────────────────────────────────────────
+  let helpersData = [];
+
+  function renderHelpers() {
+    dataKeyGate(document.getElementById('main-content'), loadHelpers);
+  }
+
+  async function loadHelpers() {
+    const { ok, data } = await apiMain('GET', '/helpers/admin');
+    if (!ok) { document.getElementById('main-content').innerHTML = '<div class="loading">Failed to load helpers.</div>'; return; }
+    helpersData = data.entries || [];
+    drawHelpers();
+  }
+
+  function drawHelpers() {
+    const mc = document.getElementById('main-content');
+    mc.innerHTML = `
+      <div class="page-title">STUDENT <span>HELPERS</span></div>
+      <div class="page-sub">// private roster — who's helping run Room 1-240 this year, ${helpersData.length} total</div>
+
+      <div class="fb-section">
+        <div class="fb-section-title">Add a Helper</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Name *</label><input class="form-input" id="h-name" maxlength="80" /></div>
+          <div class="form-group"><label class="form-label">Grade</label>
+            <select class="form-select" id="h-grade">
+              <option value="">—</option><option value="9">9th</option><option value="10">10th</option>
+              <option value="11">11th</option><option value="12">12th</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Helping With</label><input class="form-input" id="h-role" maxlength="60" placeholder="Grading, setup, tutoring 9th graders…" /></div>
+          <div class="form-group"><label class="form-label">Contact</label><input class="form-input" id="h-contact" maxlength="100" placeholder="Email or phone (optional)" /></div>
+          <div class="form-group full"><label class="form-label">Notes</label><textarea class="form-textarea" id="h-notes" maxlength="500" style="min-height:60px;"></textarea></div>
+        </div>
+        <div style="margin-top:14px;"><button class="fb-btn-add" id="h-add" style="padding:10px 22px;">+ ADD HELPER</button></div>
+        <div id="h-add-err" style="font-family:var(--font-mono);font-size:0.75rem;color:#ff9090;margin-top:8px;min-height:16px;"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Grade</th><th>Helping With</th><th>Contact</th><th>Notes</th><th>Added</th><th>Actions</th></tr></thead>
+          <tbody id="h-body">${buildHelperRows()}</tbody>
+        </table>
+      </div>`;
+
+    document.getElementById('h-add').addEventListener('click', addHelper);
+    mc.querySelector('#h-body').addEventListener('click', handleHelperRowClick);
+  }
+
+  function buildHelperRows() {
+    if (!helpersData.length) return '<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:32px;">No helpers added yet.</td></tr>';
+    return helpersData.map(h => {
+      const d = h.addedAt ? new Date(h.addedAt) : null;
+      const dateStr = d ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : '—';
+      return `<tr data-helper-id="${esc(h.id)}">
+        <td style="font-weight:700;">${esc(h.name)}</td>
+        <td class="td-mono">${h.grade ? h.grade+'th' : '—'}</td>
+        <td style="font-size:0.88rem;">${esc(h.role)||'—'}</td>
+        <td class="td-mono" style="font-size:0.72rem;">${esc(h.contact)||'—'}</td>
+        <td style="font-size:0.82rem;color:var(--silver);">${esc(h.notes)||'—'}</td>
+        <td class="td-mono">${dateStr}</td>
+        <td style="display:flex;gap:6px;"><button class="btn-del" data-h-del="${esc(h.id)}">DELETE</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function addHelper() {
+    const errEl = document.getElementById('h-add-err');
+    errEl.textContent = '';
+    const name = document.getElementById('h-name').value.trim();
+    if (!name) { errEl.textContent = 'Name is required.'; return; }
+    const body = {
+      name,
+      grade: document.getElementById('h-grade').value,
+      role: document.getElementById('h-role').value.trim(),
+      contact: document.getElementById('h-contact').value.trim(),
+      notes: document.getElementById('h-notes').value.trim(),
+    };
+    const { ok, data } = await apiMain('POST', '/helpers/admin', body);
+    if (ok) {
+      helpersData.push(data.entry);
+      toast(`${name} added.`, 'success');
+      drawHelpers();
+    } else {
+      errEl.textContent = data.error || 'Failed to add helper.';
+    }
+  }
+
+  async function handleHelperRowClick(e) {
+    const del = e.target.closest('[data-h-del]');
+    if (!del) return;
+    const id = del.dataset.hDel;
+    const h = helpersData.find(x => x.id === id);
+    const yes = await confirm('REMOVE HELPER', `Remove ${h ? h.name : 'this student'} from the roster?`);
+    if (!yes) return;
+    const { ok } = await apiMain('DELETE', `/helpers/admin/${id}`);
+    if (ok) {
+      helpersData = helpersData.filter(x => x.id !== id);
+      toast('Removed.', 'success');
+      drawHelpers();
+    } else toast('Delete failed.', 'error');
   }
 
 
