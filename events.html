@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="Upcoming dates for Room 1-240 at Lake Mary High School — open houses, AP info sessions, field trips, and more." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline';
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body data-page="events">
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+    <section class="page-hero" style="padding-bottom: 20px;">
+      <div class="mono">// MARK YOUR CALENDAR</div>
+      <h1>UPCOMING EVENTS</h1>
+      <p>Open houses, info sessions, field trips — everything on the calendar for Room 1-240.</p>
+    </section>
+
+    <section style="padding-top: 20px;">
+      <div class="event-list" id="fullEventsList">
+        <div class="loading-msg">Loading events...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    const TYPE_LABELS = { general:'General', special:'Special', ap:'AP / College Board', exam:'Exam', 'field-trip':'Field Trip', info:'Info Session' };
+    const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+    async function loadEvents() {
+      const list = document.getElementById('fullEventsList');
+      try {
+        const r = await fetch(`${API_BASE}/events`);
+        const { events } = await r.json();
+        if (events && events.length) {
+          list.innerHTML = events.map(ev => {
+            const d = new Date(ev.date + 'T00:00:00');
+            return `
+            <div class="event-card reveal visible">
+              <div class="event-date">
+                <div class="month">${MONTHS[d.getMonth()]}</div>
+                <div class="day">${d.getDate()}</div>
+              </div>
+              <div class="event-body">
+                <h3>${escHtml(ev.title)}</h3>
+                <div class="event-meta">
+                  ${ev.time ? `<span>${escHtml(ev.time)}</span>` : ''}
+                  ${ev.location ? `<span>${escHtml(ev.location)}</span>` : ''}
+                </div>
+                ${ev.description ? `<div class="event-desc">${escHtml(ev.description)}</div>` : ''}
+              </div>
+              ${ev.tag ? `<div class="event-tag event-type-${escHtml(ev.type || 'general')}">${escHtml(ev.tag)} · ${escHtml(TYPE_LABELS[ev.type] || '')}</div>` : `<div class="event-tag event-type-${escHtml(ev.type || 'general')}">${escHtml(TYPE_LABELS[ev.type] || 'General')}</div>`}
+            </div>`;
+          }).join('');
+        } else {
+          list.innerHTML = `<div class="empty-state"><h3>NOTHING SCHEDULED YET</h3><p>Nothing's on the calendar right now — check back soon, or follow <a href="https://instagram.com/lmhstech" target="_blank" style="color:var(--primary);">@lmhstech</a> for the fastest updates.</p></div>`;
+        }
+      } catch (e) {
+        list.innerHTML = `<div class="empty-state"><h3>COULDN'T LOAD THE CALENDAR</h3><p>Give it a refresh — if it keeps happening, check back later.</p></div>`;
+      }
+    }
+    loadEvents();
+  </script>
+</body>
+</html>

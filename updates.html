@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Updates — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="What's changing in Room 1-240 this year — layout, hardware, and how classes are being run." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline';
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body data-page="updates">
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+    <section class="page-hero" style="padding-bottom: 20px;">
+      <div class="mono">// FROM THE ROOM</div>
+      <h1>ROOM UPDATES</h1>
+      <p>What's actually changing in 1-240, straight from us — no PR spin, just what's going in and when.</p>
+    </section>
+
+    <section id="update-content" style="padding-top: 20px;">
+      <div class="loading-msg">Loading the latest update...</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    async function loadUpdate() {
+      const el = document.getElementById('update-content');
+      const fallback = {
+        badge:'🚧 IN PROGRESS — 2026–2027',
+        title:'ROOM 1-240 IS LEVELING UP',
+        intro:"Room 1-240 is going through a major upgrade for the 2026–2027 school year. Here's what's coming.",
+        sections:[
+          {emoji:'🎮',heading:'Simulators',body:'The room is getting dedicated simulator stations — hands-on setups designed for projects that go beyond the screen.'},
+          {emoji:'💡',heading:'New Lighting',body:'A full lighting overhaul is in the works. The new setup makes Room 1-240 a focused, professional environment.'},
+          {emoji:'🏫',heading:'Room Layout',body:'The physical layout of 1-240 is being reimagined to support collaborative project work and individual focus time.'},
+          {emoji:'🤖',heading:'AI Across Every Course',body:"Every course in Room 1-240 will have students building real applications with AI tools woven in. It's built into how every course runs."},
+        ],
+        pills:['🏗 In Progress','📅 Fall 2026','🎮 Simulators','💡 New Lighting','🤖 AI for All'],
+      };
+      let ru = fallback;
+      try {
+        const r = await fetch(`${SETTINGS_API}/room-updates`);
+        const data = await r.json();
+        if (data.roomUpdates && data.roomUpdates.title) ru = data.roomUpdates;
+      } catch (e) {}
+
+      el.innerHTML = `
+        <div class="update-post reveal">
+          <div class="update-badge">${escHtml(ru.badge || '')}</div>
+          <h2>${escHtml(ru.title)}</h2>
+          <p class="update-intro">${escHtml(ru.intro || '')}</p>
+          <div class="update-sections">
+            ${(ru.sections || []).map(s => `
+              <div class="update-section-item">
+                <div class="update-section-emoji">${escHtml(s.emoji || '⚡')}</div>
+                <div><h3>${escHtml(s.heading)}</h3><p>${escHtml(s.body)}</p></div>
+              </div>`).join('')}
+          </div>
+          ${(ru.pills && ru.pills.length) ? `<div class="update-pills">${ru.pills.map(p => `<span class="update-pill">${escHtml(p)}</span>`).join('')}</div>` : ''}
+        </div>`;
+      document.querySelectorAll('.reveal').forEach(e2 => e2.classList.add('visible'));
+    }
+    loadUpdate();
+  </script>
+</body>
+</html>

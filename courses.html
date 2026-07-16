@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Courses — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="Every course taught in Room 1-240 at Lake Mary High School: AP Computer Science, Programming Foundations, Web Design, and the projects you won't find anywhere else." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline';
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body data-page="courses">
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+
+    <section class="page-hero">
+      <div class="mono">// WHAT WE ACTUALLY TEACH</div>
+      <h1>THE COURSES</h1>
+      <p>Every class in Room 1-240 is hands-on by design — you're writing real code and touching real hardware from day one, not filling out worksheets about what code might look like.</p>
+    </section>
+
+    <section id="core-courses" style="padding-top: 0;">
+      <div class="grid">
+        <div class="card reveal">
+          <span class="card-icon">🖥️</span>
+          <h3>AP Computer Science</h3>
+          <p>College Board's AP CS curriculum — taught the way it's supposed to be taught, with actual programs instead of just slides. Most students walk into the exam having already built more than they expected to.</p>
+          <div class="tag-list"><span class="tag">AP EXAM</span><span class="tag">ALGORITHMS</span><span class="tag">CS PRINCIPLES</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">⚙️</span>
+          <h3>Programming Foundations</h3>
+          <p>Where everyone starts, no experience required. You'll write real Python and JavaScript from week one — not pseudocode, not flowcharts on paper.</p>
+          <div class="tag-list"><span class="tag">PYTHON</span><span class="tag">JS</span><span class="tag">LOGIC</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">🎨</span>
+          <h3>Web Design</h3>
+          <p>HTML, CSS, and JavaScript, building sites you'd actually want to show someone. By the end you'll have a portfolio piece, not a worksheet.</p>
+          <div class="tag-list"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">UI/UX</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">🧩</span>
+          <h3>User Interface Design</h3>
+          <p>How something looks is only half of it — this class is about how it actually feels to use. You'll prototype, test on real people, and rework things that don't land.</p>
+          <div class="tag-list"><span class="tag">UX RESEARCH</span><span class="tag">PROTOTYPING</span><span class="tag">FIGMA</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">📜</span>
+          <h3>Web Scripting Fundamentals</h3>
+          <p>The layer under every website — forms that actually submit, pages that respond to what you click, data that moves. This is where static pages start doing things.</p>
+          <div class="tag-list"><span class="tag">JAVASCRIPT</span><span class="tag">DOM</span><span class="tag">APIs</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">🐍</span>
+          <h3>Python Programming</h3>
+          <p>A full year in one language, going deeper than intro-level. Data structures, file handling, real projects you choose yourself by the second semester.</p>
+          <div class="tag-list"><span class="tag">PYTHON</span><span class="tag">DATA STRUCTURES</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="only-here">
+      <div class="section-header">
+        <div class="mono">// YOU WON'T FIND THIS IN A TEXTBOOK</div>
+        <h2 class="section-title">ONLY IN ROOM 1-240</h2>
+      </div>
+      <div class="grid" id="activitiesList" style="grid-template-columns: 1fr;">
+        <div class="loading-msg">Loading what's happening in the room...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    async function loadActivities() {
+      const el = document.getElementById('activitiesList');
+      const fallback = [
+        { num:'01', emoji:'⛏️', title:'Python in Minecraft EDU',
+          description:'Code real Python inside the world you already love. In Room 1-240, students learn to command the game\'s built-in Agent — automating tasks, building structures, and solving puzzles — all through real Python scripts in class.',
+          bullets:['Control the Minecraft Agent via Python','Build, mine, and automate with code','Learn loops, functions & logic in context','Microsoft Education platform'] },
+        { num:'02', emoji:'🚁', title:'Flying Codrones with Python',
+          description:'Take Python to the sky. Room 1-240 has real Codrone EDU mini-drones — students pilot them by writing Python programs, controlling flight paths, altitude, speed, and maneuvers with actual hardware responding to actual code.',
+          bullets:['Program drone flight with Python','Control altitude, direction & speed','Real hardware — actual drones','Debugging in the physical world'] },
+      ];
+      let activities = fallback;
+      try {
+        const r = await fetch(`${SETTINGS_API}/activities`);
+        const data = await r.json();
+        if (data.activities && data.activities.length) activities = data.activities;
+      } catch (e) {}
+
+      el.innerHTML = activities.map(act => `
+        <div class="activity-card reveal">
+          <div class="activity-emoji">${escHtml(act.emoji || '⚡')}</div>
+          <div class="activity-body">
+            <span class="activity-num">ACTIVITY ${escHtml(act.num || '')}</span>
+            <h3>${escHtml(act.title)}</h3>
+            <p>${escHtml(act.description)}</p>
+            ${(act.bullets && act.bullets.length) ? `<ul class="activity-bullets">${act.bullets.map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>` : ''}
+          </div>
+        </div>`).join('');
+
+      document.querySelectorAll('.reveal').forEach(el2 => {
+        if (el2.getBoundingClientRect().top < window.innerHeight) el2.classList.add('visible');
+      });
+    }
+    loadActivities();
+  </script>
+</body>
+</html>

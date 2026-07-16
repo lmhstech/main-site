@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="A look inside Room 1-240 at Lake Mary High School." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline';
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+</head>
+<body data-page="gallery">
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+    <section class="page-hero" style="padding-bottom: 20px;">
+      <div class="mono">// THE ROOM ITSELF</div>
+      <h1>INSIDE 1-240</h1>
+      <p>No stock photos — this is what's actually in the room, updated as things change.</p>
+    </section>
+
+    <section style="padding-top: 20px;">
+      <div class="gallery-grid" id="fullGallery">
+        <div class="loading-msg" style="grid-column:1/-1;">Loading photos...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    async function loadGallery() {
+      const gallery = document.getElementById('fullGallery');
+      try {
+        const r = await fetch(`${SETTINGS_API}/homepage-images`);
+        const { images } = await r.json();
+        if (images && images.length) {
+          gallery.innerHTML = images.map(img => `
+            <div class="gallery-item reveal visible"><img src="${img.url}" alt="${escHtml(img.caption || 'Room 1-240')}" loading="lazy" /></div>
+          `).join('');
+        } else {
+          gallery.innerHTML = `
+            <div class="empty-state">
+              <div class="mono" style="margin-bottom: 20px;">// PHOTOS COMING SOON</div>
+              <h3>WE'RE STILL SETTING UP</h3>
+              <p>Room 1-240 is mid-renovation right now — new layout, new lighting, simulator stations going in. We'll swap these in for real photos once the dust settles. Check the <a href="/updates.html" style="color:var(--primary);">Updates page</a> for the full rundown.</p>
+            </div>`;
+        }
+      } catch (e) {
+        gallery.innerHTML = `<div class="empty-state"><h3>COULDN'T LOAD PHOTOS</h3><p>Give it a refresh — if it keeps happening, check back later.</p></div>`;
+      }
+    }
+    loadGallery();
+  </script>
+</body>
+</html>

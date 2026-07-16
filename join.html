@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Join In — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="Tell Room 1-240 what you want to learn next year. Two minutes, anonymous, and it actually shapes what we teach." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com;
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
+             frame-src  https://challenges.cloudflare.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</head>
+<body data-page="join">
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+    <section class="page-hero" style="padding-bottom: 20px;">
+      <div class="mono">// HELP US PLAN THE YEAR</div>
+      <h1>JOIN IN</h1>
+      <p>You don't have to wait for a class to start to have a say in what happens in this room. Here's how to get on our radar.</p>
+    </section>
+
+    <section id="interest-form" style="padding-top: 20px;">
+      <div class="waitlist-section reveal">
+        <div class="section-header" style="text-align:center;">
+          <div class="mono">// WHAT DO YOU WANT TO LEARN?</div>
+          <h2 class="section-title" style="font-size: 2.6rem;">TELL US WHAT YOU'RE INTERESTED IN</h2>
+          <p style="color:var(--text-dim); max-width:600px; margin: 0 auto;">Quick, anonymous, two minutes tops. We actually use this to decide what to spend time on next year — more drones, more AI, more web stuff, whatever people are into.</p>
+        </div>
+
+        <form class="waitlist-form" id="waitlistForm">
+          <div class="hp-field" style="display:none;">
+            <input type="text" id="hp-website" name="website" tabindex="-1" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="mono">ENTERING GRADE</label>
+              <select id="wl-grade" name="grade">
+                <option value="">Select Grade...</option>
+                <option value="9">9th Grade</option>
+                <option value="10">10th Grade</option>
+                <option value="11">11th Grade</option>
+                <option value="12">12th Grade</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="mono">SCHOOL YEAR</label>
+              <select id="wl-year" name="schoolYear">
+                <option value="">Select Year...</option>
+                <option value="2026-2027">2026–2027</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="mono" id="courses-label">INTEREST AREAS</label>
+            <div class="course-grid" id="courses-grid">
+              <label class="course-check"><input type="checkbox" value="Foundations of Programming" /> Programming</label>
+              <label class="course-check"><input type="checkbox" value="Foundations of Web Design" /> Web Design</label>
+              <label class="course-check"><input type="checkbox" value="AI Projects" /> Artificial Intelligence</label>
+              <label class="course-check"><input type="checkbox" value="Codrones Python" /> Drone Robotics</label>
+            </div>
+          </div>
+
+          <div id="custom-fields-container"></div>
+
+          <div style="display:flex; justify-content:center; margin: 20px 0;">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAADYtX6FDJUQAavPj" data-theme="dark" id="turnstileWidget"></div>
+          </div>
+
+          <div id="form-message" style="text-align:center; font-family:var(--font-mono); font-size:0.8rem;"></div>
+
+          <button type="submit" class="btn-primary" id="joinBtn" style="width:100%;">SUBMIT INTERESTS</button>
+
+          <div id="countDisplay" style="text-align:center; margin-top:16px; font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim);"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="other-ways">
+      <div class="section-header">
+        <div class="mono">// OTHER WAYS IN</div>
+        <h2 class="section-title">MORE THAN ONE WAY TO GET INVOLVED</h2>
+      </div>
+      <div class="grid">
+        <div class="card reveal">
+          <span class="card-icon">🎒</span>
+          <h3>Coming to Orientation?</h3>
+          <p>If you're at orientation day in person, look for the kiosk near the door — it's a faster, ten-second version of this same idea. No form to fill out, just tell us what you want to see.</p>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">🙋</span>
+          <h3>Already in the Room?</h3>
+          <p>If you're already a student helping out in 1-240, you don't need this form — just talk to whoever's running things day to day. This page is for people we haven't met yet.</p>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">📸</span>
+          <h3>Just Want Updates?</h3>
+          <p>Not ready to fill anything out? Follow along instead. We post what's actually happening in the room — no fluff, just the real day-to-day.</p>
+          <div style="margin-top:20px;">
+            <a href="https://instagram.com/lmhstech" target="_blank" class="btn-secondary" style="border-color: #E1306C; color: #E1306C;">@LMHSTECH ON INSTAGRAM</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    async function loadFormConfig() {
+      try {
+        const r = await fetch(`${API_BASE}/waitlist/count`);
+        const d = await r.json();
+        if (d.count !== undefined) {
+          document.getElementById('countDisplay').innerHTML = `<strong>${d.count}</strong> students have already shared their interests.`;
+        }
+      } catch (e) {}
+
+      try {
+        const r = await fetch(`${SETTINGS_API}/form-config`);
+        const { config } = await r.json();
+        if (config) {
+          if (config.courses) {
+            document.getElementById('courses-grid').innerHTML = config.courses.map(c =>
+              `<label class="course-check"><input type="checkbox" value="${escHtml(c)}" /> ${escHtml(c)}</label>`
+            ).join('');
+          }
+          if (config.grades) {
+            document.getElementById('wl-grade').innerHTML = '<option value="">Select Grade...</option>' +
+              config.grades.map(g => `<option value="${escHtml(g.value)}">${escHtml(g.label)}</option>`).join('');
+          }
+        }
+      } catch (e) {}
+    }
+    loadFormConfig();
+
+    const form = document.getElementById('waitlistForm');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('joinBtn');
+      const msg = document.getElementById('form-message');
+
+      if (document.getElementById('hp-website').value) return; // honeypot
+
+      btn.disabled = true;
+      btn.textContent = 'TRANSMITTING...';
+
+      const selectedCourses = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+      const payload = {
+        grade: form.grade.value,
+        schoolYear: form.schoolYear.value,
+        courses: selectedCourses,
+        turnstileToken: (typeof turnstile !== 'undefined') ? turnstile.getResponse() : '',
+      };
+
+      try {
+        const r = await fetch(`${API_BASE}/waitlist`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (r.ok) {
+          msg.style.color = '#00FF00';
+          msg.textContent = 'SUCCESS: INTERESTS RECORDED.';
+          form.reset();
+        } else {
+          const err = await r.json();
+          msg.style.color = '#FF3333';
+          msg.textContent = `ERROR: ${err.error || err.message || 'SUBMISSION FAILED'}`;
+        }
+      } catch (e) {
+        msg.style.color = '#FF3333';
+        msg.textContent = 'ERROR: NETWORK FAILURE.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'SUBMIT INTERESTS';
+      }
+    };
+  </script>
+</body>
+</html>
