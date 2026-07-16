@@ -6,7 +6,6 @@
   <title>Room 1-240 — Lake Mary High School Computer Science</title>
   <meta name="description" content="Room 1-240 is Lake Mary High School's CTE Computer Science classroom. Programming, web design, AP CS, drones, and AI — taught with real code and real hardware, not worksheets." />
 
-  <!-- Security headers via meta -->
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="X-Frame-Options" content="DENY" />
   <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
@@ -24,240 +23,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
 
-  <!-- Cloudflare Turnstile -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-  <style>
-    :root {
-      --primary:    #E60000;
-      --primary-rgb: 230, 0, 0;
-      --bg:         #050505;
-      --surface:    #111111;
-      --surface-2:  #1A1A1A;
-      --text:       #FFFFFF;
-      --text-dim:   #A0A0A0;
-      --border:     rgba(255, 255, 255, 0.08);
-      --accent:     #FF3333;
-      
-      --font-display: 'Bebas Neue', sans-serif;
-      --font-body:    'Rajdhani', sans-serif;
-      --font-mono:    'Space Mono', monospace;
-      
-      --transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    /* ── Reset & Base ─────────────────────────────────────────────────────── */
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 18px;
-      line-height: 1.5;
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── Typography ───────────────────────────────────────────────────────── */
-    h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
-    p { font-weight: 500; }
-    .mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); }
-
-    /* ── Layout ───────────────────────────────────────────────────────────── */
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    section { padding: 100px 0; position: relative; }
-
-    /* ── Background ───────────────────────────────────────────────────────── */
-    .bg-canvas {
-      position: fixed; inset: 0; z-index: -1;
-      background: radial-gradient(circle at 50% -20%, rgba(var(--primary-rgb), 0.15), transparent 70%);
-      pointer-events: none;
-    }
-    .grid-lines {
-      position: absolute; inset: 0;
-      background-image: 
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 80px 80px;
-      mask-image: radial-gradient(circle at 50% 50%, black, transparent 80%);
-    }
-
-    /* ── Navigation ───────────────────────────────────────────────────────── */
-    nav {
-      position: sticky; top: 0; z-index: 100;
-      padding: 20px 0;
-      background: rgba(5, 5, 5, 0.8);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
-    .nav-brand { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; }
-    .ram-logo { width: 48px; height: 48px; filter: drop-shadow(0 0 15px rgba(var(--primary-rgb), 0.4)); }
-    .nav-title { display: flex; flex-direction: column; }
-    .nav-title small { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--primary); font-weight: 700; }
-    .nav-title span { font-family: var(--font-display); font-size: 1.4rem; }
-    .nav-badge {
-      font-family: var(--font-mono); font-size: 0.65rem;
-      border: 1px solid var(--primary); padding: 4px 12px;
-      color: var(--primary); border-radius: 2px;
-    }
-
-    /* ── Construction Banner ──────────────────────────────────────────────── */
-    #construction-banner {
-      background: var(--primary);
-      padding: 8px 0;
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      color: white;
-    }
-
-    /* ── Countdown ────────────────────────────────────────────────────────── */
-    #countdown-bar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 24px 0;
-    }
-    .cd-container { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; }
-    .cd-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); }
-    .cd-units { display: flex; gap: 24px; align-items: baseline; }
-    .cd-unit { text-align: center; }
-    .cd-num { font-family: var(--font-display); font-size: 3rem; color: var(--text); line-height: 1; }
-    .cd-unit-label { font-family: var(--font-mono); font-size: 0.6rem; color: var(--primary); text-transform: uppercase; margin-top: 4px; }
-    .cd-sep { font-family: var(--font-display); font-size: 2rem; color: var(--border); }
-
-    /* ── Hero ─────────────────────────────────────────────────────────────── */
-    .hero { text-align: center; padding: 140px 0 100px; }
-    .hero-eyebrow { margin-bottom: 24px; }
-    .hero-title {
-      font-size: clamp(4rem, 15vw, 10rem);
-      margin-bottom: 32px;
-      line-height: 0.85;
-    }
-    .hero-title .outline {
-      -webkit-text-stroke: 1.5px var(--text);
-      color: transparent;
-      opacity: 0.3;
-    }
-    .hero-sub {
-      max-width: 600px; margin: 0 auto 40px;
-      color: var(--text-dim);
-      font-size: 1.2rem;
-    }
-    .btn-primary {
-      display: inline-block;
-      background: var(--primary);
-      color: white;
-      text-decoration: none;
-      font-family: var(--font-display);
-      font-size: 1.2rem;
-      padding: 16px 48px;
-      border-radius: 4px;
-      transition: var(--transition);
-      border: none;
-      cursor: pointer;
-    }
-    .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(var(--primary-rgb), 0.3); }
-
-    /* ── Marquee ──────────────────────────────────────────────────────────── */
-    .marquee {
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 30px 0;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    .marquee-content {
-      display: inline-block;
-      animation: marquee 40s linear infinite;
-    }
-    .marquee-item {
-      font-family: var(--font-display);
-      font-size: 1.5rem;
-      margin-right: 60px;
-      color: var(--text-dim);
-    }
-    .marquee-item::before { content: '//'; margin-right: 15px; color: var(--primary); }
-    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-    /* ── Cards ────────────────────────────────────────────────────────────── */
-    .section-header { margin-bottom: 60px; }
-    .section-title { font-size: 4rem; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
-    
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 40px;
-      border-radius: 8px;
-      transition: var(--transition);
-      position: relative;
-      overflow: hidden;
-    }
-    .card:hover { border-color: var(--primary); background: var(--surface-2); transform: translateY(-5px); }
-    .card-icon { font-size: 2.5rem; margin-bottom: 24px; display: block; }
-    .card h3 { font-size: 2rem; margin-bottom: 16px; }
-    .card p { color: var(--text-dim); font-size: 1rem; line-height: 1.6; }
-    
-    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-    .tag { font-family: var(--font-mono); font-size: 0.6rem; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 2px; color: var(--text-dim); }
-
-    /* ── Waitlist ─────────────────────────────────────────────────────────── */
-    .waitlist-section { background: var(--surface); border-radius: 12px; padding: 60px; margin-top: 60px; }
-    .waitlist-form { display: grid; gap: 24px; max-width: 800px; margin: 40px auto 0; }
-    .form-group { display: flex; flex-direction: column; gap: 8px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    input, select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 16px;
-      color: white;
-      font-family: var(--font-body);
-      border-radius: 4px;
-      font-size: 1rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--primary); }
-    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .course-check {
-      display: flex; align-items: center; gap: 10px;
-      padding: 12px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: var(--transition);
-    }
-    .course-check:hover { border-color: var(--primary); }
-    .course-check input { width: 18px; height: 18px; accent-color: var(--primary); }
-
-    /* ── Gallery ──────────────────────────────────────────────────────────── */
-    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .gallery-item { aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
-    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
-    .gallery-item:hover img { transform: scale(1.05); }
-
-    /* ── Footer ───────────────────────────────────────────────────────────── */
-    footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 0.9rem; }
-
-    /* ── Reveal ───────────────────────────────────────────────────────────── */
-    .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
-    /* ── Responsive ───────────────────────────────────────────────────────── */
-    @media (max-width: 768px) {
-      .form-row { grid-template-columns: 1fr; }
-      .section-title { font-size: 3rem; }
-      .hero { padding: 80px 0 60px; }
-      .cd-container { gap: 20px; }
-      .cd-num { font-size: 2rem; }
-      .waitlist-section { padding: 30px 20px; }
-    }
-  </style>
 </head>
-<body>
-
-  <div id="construction-banner">
-    ROOM 1-240 IS GETTING A MAKEOVER FOR 2026–2027 — SEE WHAT'S COMING
-  </div>
+<body data-page="home">
 
   <nav>
     <div class="container nav-inner">
@@ -268,31 +38,22 @@
           <span>ROOM 1-240</span>
         </div>
       </a>
-      <div class="nav-badge">CTE COMPUTER SCIENCE</div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
     </div>
   </nav>
 
-  <div class="bg-canvas">
-    <div class="grid-lines"></div>
-  </div>
-
-  <header id="countdown-bar">
-    <div class="container cd-container">
-      <div class="cd-label">// COUNTDOWN TO THE FIRST DAY</div>
-      <div class="cd-units">
-        <div class="cd-unit"><div class="cd-num" id="cd-days">--</div><div class="cd-unit-label">Days</div></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-unit"><div class="cd-num" id="cd-hours">--</div><div class="cd-unit-label">Hrs</div></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-unit"><div class="cd-num" id="cd-mins">--</div><div class="cd-unit-label">Min</div></div>
-        <div class="cd-sep">:</div>
-        <div class="cd-unit"><div class="cd-num" id="cd-secs">--</div><div class="cd-unit-label">Sec</div></div>
-      </div>
-    </div>
-  </header>
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
 
   <main class="container">
-    
+
     <section class="hero">
       <div class="mono hero-eyebrow">// LMHSTECH.COM — LAKE MARY HIGH SCHOOL</div>
       <h1 class="hero-title">
@@ -303,7 +64,7 @@
       <p class="hero-sub">
         This is the computer science classroom at Lake Mary High — Python, web dev, AP CS, real drones, and a couple of Raspberry Pis that never seem to stop running. If you like building things that actually work, you're in the right room.
       </p>
-      <a href="#waitlist-section" class="btn-primary">TELL US WHAT YOU WANT TO LEARN</a>
+      <a href="/join.html#interest-form" class="btn-primary">TELL US WHAT YOU WANT TO LEARN</a>
     </section>
 
     <div class="marquee">
@@ -316,7 +77,6 @@
         <span class="marquee-item">DRONE TECH</span>
         <span class="marquee-item">AP CSP</span>
         <span class="marquee-item">MINECRAFT EDU</span>
-        <!-- Repeat for smooth loop -->
         <span class="marquee-item">PYTHON</span>
         <span class="marquee-item">JAVASCRIPT</span>
         <span class="marquee-item">WEB DESIGN</span>
@@ -353,63 +113,26 @@
           <div class="tag-list"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">UI/UX</span></div>
         </div>
       </div>
+      <a href="/courses.html" class="see-more-link">See every course + what's only in this room →</a>
     </section>
 
-    <section id="waitlist-section">
-      <div class="waitlist-section reveal">
-        <div class="section-header" style="text-align:center;">
-          <div class="mono">// HELP US PLAN THE YEAR</div>
-          <h2 class="section-title">WHAT DO YOU WANT TO LEARN?</h2>
-          <p style="color:var(--text-dim); max-width:600px; margin: 0 auto;">Quick, anonymous, two minutes tops. We actually use this to decide what to spend time on next year — more drones, more AI, more web stuff, whatever people are into.</p>
-        </div>
+    <section id="updates-teaser">
+      <div class="section-header">
+        <div class="mono">// FROM THE ROOM</div>
+        <h2 class="section-title">LATEST UPDATE</h2>
+      </div>
+      <div id="updatesTeaserContent" class="reveal">
+        <div class="loading-msg">Loading the latest update...</div>
+      </div>
+    </section>
 
-        <form class="waitlist-form" id="waitlistForm">
-          <div class="hp-field" style="display:none;">
-            <input type="text" id="hp-website" name="website" tabindex="-1" />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label class="mono">ENTERING GRADE</label>
-              <select id="wl-grade" name="grade">
-                <option value="">Select Grade...</option>
-                <option value="9">9th Grade</option>
-                <option value="10">10th Grade</option>
-                <option value="11">11th Grade</option>
-                <option value="12">12th Grade</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="mono">SCHOOL YEAR</label>
-              <select id="wl-year" name="schoolYear">
-                <option value="">Select Year...</option>
-                <option value="2026-2027">2026–2027</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="mono" id="courses-label">INTEREST AREAS</label>
-            <div class="course-grid" id="courses-grid">
-              <label class="course-check"><input type="checkbox" value="Foundations of Programming" /> Programming</label>
-              <label class="course-check"><input type="checkbox" value="Foundations of Web Design" /> Web Design</label>
-              <label class="course-check"><input type="checkbox" value="AI Projects" /> Artificial Intelligence</label>
-              <label class="course-check"><input type="checkbox" value="Codrones Python" /> Drone Robotics</label>
-            </div>
-          </div>
-
-          <div id="custom-fields-container"></div>
-
-          <div style="display:flex; justify-content:center; margin: 20px 0;">
-            <div class="cf-turnstile" data-sitekey="0x4AAAAAADYtX6FDJUQAavPj" data-theme="dark" id="turnstileWidget"></div>
-          </div>
-
-          <div id="form-message" style="text-align:center; font-family:var(--font-mono); font-size:0.8rem;"></div>
-
-          <button type="submit" class="btn-primary" id="joinBtn" style="width:100%;">SUBMIT INTERESTS</button>
-          
-          <div id="countDisplay" style="text-align:center; margin-top:16px; font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim);"></div>
-        </form>
+    <section id="events-teaser">
+      <div class="section-header">
+        <div class="mono">// MARK YOUR CALENDAR</div>
+        <h2 class="section-title">COMING UP</h2>
+      </div>
+      <div class="event-list" id="eventsTeaserList">
+        <div class="loading-msg">Loading upcoming events...</div>
       </div>
     </section>
 
@@ -419,12 +142,9 @@
         <h2 class="section-title">INSIDE 1-240</h2>
       </div>
       <div class="gallery-grid" id="classroomGallery">
-        <!-- Dynamic -->
-        <div class="gallery-item"></div>
-        <div class="gallery-item"></div>
-        <div class="gallery-item"></div>
-        <div class="gallery-item"></div>
+        <div class="loading-msg" style="grid-column:1/-1;">Loading photos...</div>
       </div>
+      <a href="/gallery.html" class="see-more-link">See the full gallery →</a>
     </section>
 
     <section id="social">
@@ -448,148 +168,96 @@
 
   <footer>
     <div class="container">
-      <p>&copy; 2026 Lake Mary High School — Room 1-240 CTE Computer Science</p>
-      <div class="mono" style="margin-top:10px; font-size:0.6rem;">Built by the students who use it.</div>
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
     </div>
   </footer>
 
-  <!-- ── SCRIPTS ────────────────────────────────────────────────────────────── -->
+  <script src="/js/site.js"></script>
   <script>
-    const API_BASE = 'https://main-api.lmhstech.com';
-    const SETTINGS_API = 'https://settings-api.lmhstech.com';
-
-    // Scroll Reveal
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) entry.target.classList.add('visible');
-      });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    // Countdown
-    const TARGET = new Date('2026-08-10T08:00:00-04:00').getTime();
-    function updateCountdown() {
-      const now = Date.now();
-      const diff = TARGET - now;
-      if (diff <= 0) return;
-      
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-
-      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
-      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
-      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
-      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
-    }
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
-
-    // Load dynamic content
-    async function loadDynamic() {
-      // Count
+    async function loadHomeExtras() {
+      // Room Updates teaser
       try {
-        const r = await fetch(`${API_BASE}/waitlist/count`);
-        const d = await r.json();
-        if (d.count !== undefined) {
-          document.getElementById('countDisplay').innerHTML = `<strong>${d.count}</strong> students have already shared their interests.`;
+        const r = await fetch(`${SETTINGS_API}/room-updates`);
+        const { roomUpdates: ru } = await r.json();
+        const el = document.getElementById('updatesTeaserContent');
+        if (ru && ru.title) {
+          el.innerHTML = `
+            <div class="card" style="max-width:800px;">
+              <div class="update-badge" style="margin-bottom:16px;">${escHtml(ru.badge || '')}</div>
+              <h3 style="font-size:1.8rem; margin-bottom:14px; text-transform:none; letter-spacing:0;">${escHtml(ru.title)}</h3>
+              <p style="color:var(--text-dim); margin-bottom:24px;">${escHtml(ru.intro || '')}</p>
+              <a href="/updates.html" class="see-more-link" style="margin-top:0;">Read the full update →</a>
+            </div>`;
+        } else {
+          el.innerHTML = `<p class="mono" style="text-align:center;">No updates posted yet — check back soon.</p>`;
         }
-      } catch(e) {}
+      } catch (e) {
+        document.getElementById('updatesTeaserContent').innerHTML = `<p class="mono" style="text-align:center;">Couldn't load right now — <a href="/updates.html" style="color:var(--primary);">visit the Updates page</a>.</p>`;
+      }
 
-      // Form Config
+      // Events teaser (next 2)
       try {
-        const r = await fetch(`${SETTINGS_API}/form-config`);
-        const { config } = await r.json();
-        if (config) {
-          if (config.courses) {
-            document.getElementById('courses-grid').innerHTML = config.courses.map(c => 
-              `<label class="course-check"><input type="checkbox" value="${c}" /> ${c}</label>`
-            ).join('');
-          }
-          // Grades
-          if (config.grades) {
-            document.getElementById('wl-grade').innerHTML = '<option value="">Select Grade...</option>' + 
-              config.grades.map(g => `<option value="${g.value}">${g.label}</option>`).join('');
-          }
+        const r = await fetch(`${API_BASE}/events`);
+        const { events } = await r.json();
+        const list = document.getElementById('eventsTeaserList');
+        if (events && events.length) {
+          const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+          list.innerHTML = events.slice(0, 2).map(ev => {
+            const d = new Date(ev.date + 'T00:00:00');
+            return `
+            <div class="event-card reveal">
+              <div class="event-date">
+                <div class="month">${MONTHS[d.getMonth()]}</div>
+                <div class="day">${d.getDate()}</div>
+              </div>
+              <div class="event-body">
+                <h3>${escHtml(ev.title)}</h3>
+                <div class="event-meta">
+                  ${ev.time ? `<span>${escHtml(ev.time)}</span>` : ''}
+                  ${ev.location ? `<span>${escHtml(ev.location)}</span>` : ''}
+                </div>
+                ${ev.description ? `<div class="event-desc">${escHtml(ev.description)}</div>` : ''}
+              </div>
+              ${ev.tag ? `<div class="event-tag event-type-${escHtml(ev.type || 'general')}">${escHtml(ev.tag)}</div>` : '<div></div>'}
+            </div>`;
+          }).join('') + `<a href="/events.html" class="see-more-link">See the full calendar →</a>`;
+        } else {
+          list.innerHTML = `<p class="mono" style="text-align:center;">Nothing on the calendar right now — check back soon.</p>`;
         }
-      } catch(e) {}
+      } catch (e) {
+        document.getElementById('eventsTeaserList').innerHTML = `<p class="mono" style="text-align:center;">Couldn't load right now — <a href="/events.html" style="color:var(--primary);">visit the Events page</a>.</p>`;
+      }
 
-      // Gallery
+      // Gallery preview (first 4)
       try {
         const r = await fetch(`${SETTINGS_API}/homepage-images`);
         const { images } = await r.json();
         const gallery = document.getElementById('classroomGallery');
         if (images && images.length) {
-          gallery.innerHTML = images.map(img => `
-            <div class="gallery-item">
-              <img src="${img.url}" alt="${img.caption || 'Lab'}" loading="lazy" />
-            </div>
+          gallery.innerHTML = images.slice(0, 4).map(img => `
+            <div class="gallery-item"><img src="${img.url}" alt="${escHtml(img.caption || 'Room 1-240')}" loading="lazy" /></div>
           `).join('');
         } else {
           gallery.innerHTML = `
-            <div style="grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--primary); padding: 60px; border-radius: 8px; text-align: center;">
+            <div class="empty-state">
               <div class="mono" style="margin-bottom: 20px;">// PHOTOS COMING SOON</div>
-              <h3 style="font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 16px;">WE'RE STILL SETTING UP</h3>
-              <p style="color: var(--text-dim); max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
-                Room 1-240 is mid-renovation right now — new layout, new lighting, simulator stations going in. 
-                We'll swap these in for real photos once the dust settles.
-              </p>
-            </div>
-          `;
+              <h3>WE'RE STILL SETTING UP</h3>
+              <p>Room 1-240 is mid-renovation right now — new layout, new lighting, simulator stations going in. We'll swap these in for real photos once the dust settles.</p>
+            </div>`;
         }
-      } catch(e) {
-        // Fallback already handled by the logic above
-      }
+      } catch (e) {}
     }
-    loadDynamic();
-
-    // Form Submission
-    const form = document.getElementById('waitlistForm');
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('joinBtn');
-      const msg = document.getElementById('form-message');
-      
-      // Honeypot
-      if (document.getElementById('hp-website').value) return;
-
-      btn.disabled = true;
-      btn.textContent = 'TRANSMITTING...';
-
-      const selectedCourses = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
-      
-      const payload = {
-        grade: form.grade.value,
-        schoolYear: form.schoolYear.value,
-        courses: selectedCourses,
-        turnstileToken: turnstile.getResponse()
-      };
-
-      try {
-        const r = await fetch(`${API_BASE}/waitlist`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        
-        if (r.ok) {
-          msg.style.color = '#00FF00';
-          msg.textContent = 'SUCCESS: INTERESTS RECORDED.';
-          form.reset();
-        } else {
-          const err = await r.json();
-          msg.style.color = '#FF3333';
-          msg.textContent = `ERROR: ${err.message || 'SUBMISSION FAILED'}`;
-        }
-      } catch(e) {
-        msg.style.color = '#FF3333';
-        msg.textContent = 'ERROR: NETWORK FAILURE.';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'SUBMIT INTERESTS';
-      }
-    };
+    loadHomeExtras();
   </script>
 </body>
 </html>
