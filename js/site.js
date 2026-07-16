@@ -3,6 +3,13 @@
 const API_BASE = 'https://main-api.lmhstech.com';
 const SETTINGS_API = 'https://settings-api.lmhstech.com';
 
+// Mark that JS is actually running. site.css scopes the .reveal fade-in
+// animation to .js .reveal — so if this file ever fails to load (404,
+// blocked by an extension, CSP issue, etc.), this line never runs, the
+// class never gets added, and every .reveal element just falls back to
+// its plain fully-visible state instead of being stuck at opacity: 0.
+document.documentElement.classList.add('js');
+
 document.addEventListener('DOMContentLoaded', () => {
   // Scroll reveal
   const observer = new IntersectionObserver((entries) => {
