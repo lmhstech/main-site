@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Room 1-240 — What Should We Build Next?</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline';
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data:;
+             connect-src https://main-api.lmhstech.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #E60000;
+      --bg: #050505;
+      --surface: #121212;
+      --text: #FFFFFF;
+      --text-dim: #9a9aa2;
+      --border: rgba(255,255,255,0.1);
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'Rajdhani', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height:100%; }
+    body {
+      background: radial-gradient(circle at 50% 0%, rgba(230,0,0,0.12), transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      display:flex; align-items:center; justify-content:center;
+      padding: 24px;
+      overflow-x:hidden;
+    }
+    .kiosk {
+      width:100%; max-width:640px;
+    }
+    .brand { display:flex; align-items:center; gap:14px; justify-content:center; margin-bottom:28px; }
+    .brand img { width:44px; height:44px; }
+    .brand-text { text-align:left; }
+    .brand-text small { display:block; font-family:var(--font-mono); font-size:0.6rem; letter-spacing:0.2em; color:var(--primary); }
+    .brand-text span { font-family:var(--font-display); font-size:1.4rem; letter-spacing:0.05em; }
+
+    h1 {
+      font-family:var(--font-display); letter-spacing:0.03em;
+      font-size: clamp(2.2rem, 7vw, 3.4rem); line-height:1.05;
+      text-align:center; margin-bottom:14px;
+    }
+    h1 span { color: var(--primary); }
+    .sub {
+      text-align:center; color:var(--text-dim); font-size:1.05rem;
+      max-width:480px; margin:0 auto 36px; line-height:1.5;
+    }
+
+    .card {
+      background: var(--surface); border:1px solid var(--border);
+      border-radius:16px; padding: 30px 26px;
+    }
+
+    .hp { position:absolute; left:-9999px; }
+
+    label { display:block; font-family:var(--font-mono); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+
+    .role-row { display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap; }
+    .role-btn {
+      flex:1; min-width:110px; background:var(--bg); border:1.5px solid var(--border);
+      border-radius:10px; color:var(--text-dim); font-family:var(--font-body); font-weight:600;
+      font-size:0.95rem; padding:14px 10px; cursor:pointer; transition:0.15s;
+    }
+    .role-btn.active { border-color:var(--primary); color:#fff; background:rgba(230,0,0,0.12); }
+
+    textarea {
+      width:100%; background:var(--bg); border:1.5px solid var(--border);
+      border-radius:10px; color:#fff; font-family:var(--font-body); font-size:1.1rem;
+      padding:16px; min-height:140px; resize:vertical; margin-bottom:20px;
+    }
+    textarea:focus { outline:none; border-color:var(--primary); }
+    textarea::placeholder { color:#5a5a62; }
+
+    .optional-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px; }
+    .optional-row.single { grid-template-columns:1fr; }
+    input, select {
+      width:100%; background:var(--bg); border:1.5px solid var(--border);
+      border-radius:10px; color:#fff; font-family:var(--font-body); font-size:1rem;
+      padding:13px 14px;
+    }
+    input:focus, select:focus { outline:none; border-color:var(--primary); }
+    input::placeholder { color:#5a5a62; }
+
+    .grade-wrap { display:none; }
+    .grade-wrap.show { display:block; }
+
+    button.submit {
+      width:100%; background:var(--primary); border:none; border-radius:10px;
+      color:#fff; font-family:var(--font-display); font-size:1.3rem; letter-spacing:0.08em;
+      padding:16px; cursor:pointer; transition:0.15s;
+    }
+    button.submit:active { transform:scale(0.98); }
+    button.submit:disabled { opacity:0.5; }
+
+    #err { font-family:var(--font-mono); font-size:0.78rem; color:#ff8a8a; text-align:center; margin-top:14px; min-height:18px; }
+
+    /* Thank-you state */
+    #thanks { display:none; text-align:center; padding: 50px 20px; }
+    #thanks .check { font-size:3.5rem; margin-bottom:18px; }
+    #thanks h2 { font-family:var(--font-display); font-size:2.4rem; margin-bottom:12px; letter-spacing:0.04em; }
+    #thanks p { color:var(--text-dim); font-size:1.05rem; margin-bottom:26px; }
+    #thanks .again { font-family:var(--font-mono); font-size:0.75rem; color:#5a5a62; }
+
+    footer.hint {
+      text-align:center; margin-top:22px; font-family:var(--font-mono);
+      font-size:0.62rem; color:#4a4a52; letter-spacing:0.1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="kiosk">
+    <div class="brand">
+      <img src="/fl_logo_lakemary.png" alt="LMHS Rams" />
+      <div class="brand-text">
+        <small>LAKE MARY HIGH SCHOOL</small>
+        <span>ROOM 1-240</span>
+      </div>
+    </div>
+
+    <div class="card" id="formCard">
+      <h1>WHAT SHOULD WE<br/><span>BUILD NEXT?</span></h1>
+      <p class="sub">Room 1-240 is getting redone this year. Tell us what you'd actually want to see — a specific project, a tool, a topic, anything. Takes ten seconds, no name required.</p>
+
+      <form id="kioskForm">
+        <input class="hp" type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
+
+        <label>WHO'S ANSWERING?</label>
+        <div class="role-row" id="roleRow">
+          <button type="button" class="role-btn active" data-role="student">Student</button>
+          <button type="button" class="role-btn" data-role="parent">Parent / Family</button>
+          <button type="button" class="role-btn" data-role="visitor">Just Visiting</button>
+        </div>
+
+        <div class="grade-wrap show" id="gradeWrap">
+          <div class="optional-row single">
+            <select id="grade">
+              <option value="">Grade (optional)</option>
+              <option value="9">9th</option>
+              <option value="10">10th</option>
+              <option value="11">11th</option>
+              <option value="12">12th</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="response">YOUR ANSWER</label>
+        <textarea id="response" maxlength="800" placeholder="More robotics stuff, a better couch, longer project time, whatever's on your mind..." required></textarea>
+
+        <div class="optional-row single">
+          <input type="text" id="name" maxlength="80" placeholder="Name (totally optional)" />
+        </div>
+
+        <button type="submit" class="submit" id="submitBtn">SEND IT</button>
+        <div id="err"></div>
+      </form>
+    </div>
+
+    <div class="card" id="thanks">
+      <div class="check">✅</div>
+      <h2>GOT IT</h2>
+      <p>Thanks — this actually gets read and used when we plan the room.</p>
+      <div class="again">Resetting for the next person in 5...</div>
+    </div>
+
+    <footer class="hint">ROOM 1-240 ORIENTATION KIOSK</footer>
+  </div>
+
+  <script>
+    const API = 'https://main-api.lmhstech.com';
+    let selectedRole = 'student';
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedRole = btn.dataset.role;
+        document.getElementById('gradeWrap').classList.toggle('show', selectedRole === 'student');
+      });
+    });
+
+    const form = document.getElementById('kioskForm');
+    const err = document.getElementById('err');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+
+      if (document.getElementById('hp-website').value) return; // honeypot
+
+      const response = document.getElementById('response').value.trim();
+      if (!response) { err.textContent = 'Type something first — even a couple words is fine.'; return; }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.textContent = 'SENDING...';
+
+      const payload = {
+        response,
+        role: selectedRole,
+        grade: selectedRole === 'student' ? document.getElementById('grade').value : '',
+        name: document.getElementById('name').value.trim(),
+        website: '',
+      };
+
+      try {
+        const r = await fetch(`${API}/kiosk`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (r.ok) {
+          showThanks();
+        } else {
+          const d = await r.json().catch(() => ({}));
+          err.textContent = d.error || 'Something went wrong — try again?';
+        }
+      } catch {
+        err.textContent = 'Network hiccup — try again?';
+      } finally {
+        btn.disabled = false; btn.textContent = 'SEND IT';
+      }
+    });
+
+    function showThanks() {
+      document.getElementById('formCard').style.display = 'none';
+      document.getElementById('thanks').style.display = 'block';
+      let secs = 5;
+      const label = document.querySelector('#thanks .again');
+      const t = setInterval(() => {
+        secs--;
+        label.textContent = `Resetting for the next person in ${secs}...`;
+        if (secs <= 0) {
+          clearInterval(t);
+          resetKiosk();
+        }
+      }, 1000);
+    }
+
+    function resetKiosk() {
+      form.reset();
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.role-btn[data-role="student"]').classList.add('active');
+      selectedRole = 'student';
+      document.getElementById('gradeWrap').classList.add('show');
+      document.getElementById('thanks').style.display = 'none';
+      document.getElementById('formCard').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
