@@ -1,198 +1,595 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LMHSTech - Temporary Service Notice</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room 1-240 — Lake Mary High School Computer Science</title>
+  <meta name="description" content="Room 1-240 is Lake Mary High School's CTE Computer Science classroom. Programming, web design, AP CS, drones, and AI — taught with real code and real hardware, not worksheets." />
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+  <!-- Security headers via meta -->
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com;
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src https://main-api.lmhstech.com https://settings-api.lmhstech.com;
+             frame-src  https://challenges.cloudflare.com;
+             form-action 'none';" />
 
-body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: linear-gradient(135deg, #020617, #0f172a);
-    color: #e2e8f0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 30px;
-}
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
-.container {
-    width: 100%;
-    max-width: 760px;
-    background: #0f172a;
-    border: 1px solid #1e293b;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,.45);
-}
+  <!-- Cloudflare Turnstile -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-.header {
-    background: linear-gradient(135deg, #dc2626, #7f1d1d);
-    padding: 40px 30px;
-    text-align: center;
-}
+  <style>
+    :root {
+      --primary:    #E60000;
+      --primary-rgb: 230, 0, 0;
+      --bg:         #050505;
+      --surface:    #111111;
+      --surface-2:  #1A1A1A;
+      --text:       #FFFFFF;
+      --text-dim:   #A0A0A0;
+      --border:     rgba(255, 255, 255, 0.08);
+      --accent:     #FF3333;
+      
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'Rajdhani', sans-serif;
+      --font-mono:    'Space Mono', monospace;
+      
+      --transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
 
-.header h1 {
-    font-size: 3rem;
-    font-weight: 700;
-    color: white;
-    margin-bottom: 18px;
-}
+    /* ── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
 
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 22px;
-    border-radius: 999px;
-    background: rgba(0,0,0,.25);
-    color: white;
-    font-weight: 600;
-    font-size: 0.95rem;
-}
+    /* ── Typography ───────────────────────────────────────────────────────── */
+    h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
+    p { font-weight: 500; }
+    .mono { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--primary); }
 
-.status-dot {
-    width: 10px;
-    height: 10px;
-    background: #ef4444;
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-}
+    /* ── Layout ───────────────────────────────────────────────────────────── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 100px 0; position: relative; }
 
-@keyframes pulse {
-    0% { opacity: 1; transform: scale(1); }
-    50% { opacity: .4; transform: scale(1.3); }
-    100% { opacity: 1; transform: scale(1); }
-}
+    /* ── Background ───────────────────────────────────────────────────────── */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: -1;
+      background: radial-gradient(circle at 50% -20%, rgba(var(--primary-rgb), 0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .grid-lines {
+      position: absolute; inset: 0;
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(circle at 50% 50%, black, transparent 80%);
+    }
 
-.content {
-    padding: 35px;
-}
+    /* ── Navigation ───────────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      padding: 20px 0;
+      background: rgba(5, 5, 5, 0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; }
+    .nav-brand { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; }
+    .ram-logo { width: 48px; height: 48px; filter: drop-shadow(0 0 15px rgba(var(--primary-rgb), 0.4)); }
+    .nav-title { display: flex; flex-direction: column; }
+    .nav-title small { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--primary); font-weight: 700; }
+    .nav-title span { font-family: var(--font-display); font-size: 1.4rem; }
+    .nav-badge {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      border: 1px solid var(--primary); padding: 4px 12px;
+      color: var(--primary); border-radius: 2px;
+    }
 
-.alert {
-    background: rgba(30,41,59,.8);
-    border-left: 4px solid #f59e0b;
-    padding: 18px 20px;
-    border-radius: 8px;
-    margin-bottom: 28px;
-    font-size: 1.05rem;
-    line-height: 1.7;
-}
+    /* ── Construction Banner ──────────────────────────────────────────────── */
+    #construction-banner {
+      background: var(--primary);
+      padding: 8px 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: white;
+    }
 
-.content p {
-    color: #cbd5e1;
-    line-height: 1.8;
-    margin-bottom: 18px;
-    font-size: 1rem;
-}
+    /* ── Countdown ────────────────────────────────────────────────────────── */
+    #countdown-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .cd-container { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; }
+    .cd-label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); }
+    .cd-units { display: flex; gap: 24px; align-items: baseline; }
+    .cd-unit { text-align: center; }
+    .cd-num { font-family: var(--font-display); font-size: 3rem; color: var(--text); line-height: 1; }
+    .cd-unit-label { font-family: var(--font-mono); font-size: 0.6rem; color: var(--primary); text-transform: uppercase; margin-top: 4px; }
+    .cd-sep { font-family: var(--font-display); font-size: 2rem; color: var(--border); }
 
-.details {
-    margin-top: 30px;
-    display: grid;
-    gap: 14px;
-}
+    /* ── Hero ─────────────────────────────────────────────────────────────── */
+    .hero { text-align: center; padding: 140px 0 100px; }
+    .hero-eyebrow { margin-bottom: 24px; }
+    .hero-title {
+      font-size: clamp(4rem, 15vw, 10rem);
+      margin-bottom: 32px;
+      line-height: 0.85;
+    }
+    .hero-title .outline {
+      -webkit-text-stroke: 1.5px var(--text);
+      color: transparent;
+      opacity: 0.3;
+    }
+    .hero-sub {
+      max-width: 600px; margin: 0 auto 40px;
+      color: var(--text-dim);
+      font-size: 1.2rem;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      padding: 16px 48px;
+      border-radius: 4px;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(var(--primary-rgb), 0.3); }
 
-.detail {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 18px;
-}
+    /* ── Marquee ──────────────────────────────────────────────────────────── */
+    .marquee {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 30px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee-content {
+      display: inline-block;
+      animation: marquee 40s linear infinite;
+    }
+    .marquee-item {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      margin-right: 60px;
+      color: var(--text-dim);
+    }
+    .marquee-item::before { content: '//'; margin-right: 15px; color: var(--primary); }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-.label {
-    color: #94a3b8;
-    font-size: 0.9rem;
-    margin-bottom: 8px;
-}
+    /* ── Cards ────────────────────────────────────────────────────────────── */
+    .section-header { margin-bottom: 60px; }
+    .section-title { font-size: 4rem; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+    
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px;
+      border-radius: 8px;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover { border-color: var(--primary); background: var(--surface-2); transform: translateY(-5px); }
+    .card-icon { font-size: 2.5rem; margin-bottom: 24px; display: block; }
+    .card h3 { font-size: 2rem; margin-bottom: 16px; }
+    .card p { color: var(--text-dim); font-size: 1rem; line-height: 1.6; }
+    
+    .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .tag { font-family: var(--font-mono); font-size: 0.6rem; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 2px; color: var(--text-dim); }
 
-.value {
-    color: #f8fafc;
-    font-size: 1.1rem;
-    font-weight: 600;
-}
+    /* ── Waitlist ─────────────────────────────────────────────────────────── */
+    .waitlist-section { background: var(--surface); border-radius: 12px; padding: 60px; margin-top: 60px; }
+    .waitlist-form { display: grid; gap: 24px; max-width: 800px; margin: 40px auto 0; }
+    .form-group { display: flex; flex-direction: column; gap: 8px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      color: white;
+      font-family: var(--font-body);
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .course-check {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: var(--transition);
+    }
+    .course-check:hover { border-color: var(--primary); }
+    .course-check input { width: 18px; height: 18px; accent-color: var(--primary); }
 
-.footer {
-    text-align: center;
-    padding: 24px;
-    border-top: 1px solid #1e293b;
-    background: #020617;
-    color: #94a3b8;
-}
+    /* ── Gallery ──────────────────────────────────────────────────────────── */
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .gallery-item { aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
+    .gallery-item:hover img { transform: scale(1.05); }
 
-.footer small {
-    display: block;
-    margin-top: 8px;
-}
-</style>
+    /* ── Footer ───────────────────────────────────────────────────────────── */
+    footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 0.9rem; }
+
+    /* ── Reveal ───────────────────────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive ───────────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+      .section-title { font-size: 3rem; }
+      .hero { padding: 80px 0 60px; }
+      .cd-container { gap: 20px; }
+      .cd-num { font-size: 2rem; }
+      .waitlist-section { padding: 30px 20px; }
+    }
+  </style>
 </head>
-
 <body>
 
-<div class="container">
+  <div id="construction-banner">
+    ROOM 1-240 IS GETTING A MAKEOVER FOR 2026–2027 — SEE WHAT'S COMING
+  </div>
 
-    <div class="header">
-        <h1>LMHSTech</h1>
-
-        <div class="status-badge">
-            <span class="status-dot"></span>
-            TEMPORARILY OFFLINE
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title">
+          <small>LAKE MARY HIGH SCHOOL</small>
+          <span>ROOM 1-240</span>
         </div>
+      </a>
+      <div class="nav-badge">CTE COMPUTER SCIENCE</div>
+    </div>
+  </nav>
+
+  <div class="bg-canvas">
+    <div class="grid-lines"></div>
+  </div>
+
+  <header id="countdown-bar">
+    <div class="container cd-container">
+      <div class="cd-label">// COUNTDOWN TO THE FIRST DAY</div>
+      <div class="cd-units">
+        <div class="cd-unit"><div class="cd-num" id="cd-days">--</div><div class="cd-unit-label">Days</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cd-hours">--</div><div class="cd-unit-label">Hrs</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cd-mins">--</div><div class="cd-unit-label">Min</div></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><div class="cd-num" id="cd-secs">--</div><div class="cd-unit-label">Sec</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section class="hero">
+      <div class="mono hero-eyebrow">// LMHSTECH.COM — LAKE MARY HIGH SCHOOL</div>
+      <h1 class="hero-title">
+        ROOM<br/>
+        <span class="outline">1-240</span><br/>
+        CS LAB
+      </h1>
+      <p class="hero-sub">
+        This is the computer science classroom at Lake Mary High — Python, web dev, AP CS, real drones, and a couple of Raspberry Pis that never seem to stop running. If you like building things that actually work, you're in the right room.
+      </p>
+      <a href="#waitlist-section" class="btn-primary">TELL US WHAT YOU WANT TO LEARN</a>
+    </section>
+
+    <div class="marquee">
+      <div class="marquee-content">
+        <span class="marquee-item">PYTHON</span>
+        <span class="marquee-item">JAVASCRIPT</span>
+        <span class="marquee-item">WEB DESIGN</span>
+        <span class="marquee-item">SQL</span>
+        <span class="marquee-item">AI PROJECTS</span>
+        <span class="marquee-item">DRONE TECH</span>
+        <span class="marquee-item">AP CSP</span>
+        <span class="marquee-item">MINECRAFT EDU</span>
+        <!-- Repeat for smooth loop -->
+        <span class="marquee-item">PYTHON</span>
+        <span class="marquee-item">JAVASCRIPT</span>
+        <span class="marquee-item">WEB DESIGN</span>
+        <span class="marquee-item">SQL</span>
+        <span class="marquee-item">AI PROJECTS</span>
+        <span class="marquee-item">DRONE TECH</span>
+        <span class="marquee-item">AP CSP</span>
+        <span class="marquee-item">MINECRAFT EDU</span>
+      </div>
     </div>
 
-    <div class="content">
+    <section id="courses">
+      <div class="section-header">
+        <div class="mono">// WHAT WE ACTUALLY DO IN HERE</div>
+        <h2 class="section-title">THE COURSES</h2>
+      </div>
+      <div class="grid">
+        <div class="card reveal">
+          <span class="card-icon">🖥️</span>
+          <h3>AP Computer Science</h3>
+          <p>College Board's AP CS curriculum — taught the way it's supposed to be taught, with actual programs instead of just slides. Most students walk into the exam having already built more than they expected to.</p>
+          <div class="tag-list"><span class="tag">AP EXAM</span><span class="tag">ALGORITHMS</span><span class="tag">CS PRINCIPLES</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">⚙️</span>
+          <h3>Programming Foundations</h3>
+          <p>Where everyone starts, no experience required. You'll write real Python and JavaScript from week one — not pseudocode, not flowcharts on paper.</p>
+          <div class="tag-list"><span class="tag">PYTHON</span><span class="tag">JS</span><span class="tag">LOGIC</span></div>
+        </div>
+        <div class="card reveal">
+          <span class="card-icon">🎨</span>
+          <h3>Web Design</h3>
+          <p>HTML, CSS, and JavaScript, building sites you'd actually want to show someone. By the end you'll have a portfolio piece, not a worksheet.</p>
+          <div class="tag-list"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">UI/UX</span></div>
+        </div>
+      </div>
+    </section>
 
-        <div class="alert">
-            LMHSTech is currently undergoing a temporary review and authorization process with school officials.
+    <section id="waitlist-section">
+      <div class="waitlist-section reveal">
+        <div class="section-header" style="text-align:center;">
+          <div class="mono">// HELP US PLAN THE YEAR</div>
+          <h2 class="section-title">WHAT DO YOU WANT TO LEARN?</h2>
+          <p style="color:var(--text-dim); max-width:600px; margin: 0 auto;">Quick, anonymous, two minutes tops. We actually use this to decide what to spend time on next year — more drones, more AI, more web stuff, whatever people are into.</p>
         </div>
 
-        <p>
-            During this process, access to LMHSTech services and resources has been temporarily paused.
-        </p>
+        <form class="waitlist-form" id="waitlistForm">
+          <div class="hp-field" style="display:none;">
+            <input type="text" id="hp-website" name="website" tabindex="-1" />
+          </div>
 
-        <p>
-            We expect to return to the previous version of the website in approximately
-            <strong>3 weeks</strong>, pending final approval and administrative review.
-        </p>
-
-        <p>
-            Thank you for your patience and support while we complete this process.
-            Additional updates will be posted when available.
-        </p>
-
-        <div class="details">
-
-            <div class="detail">
-                <div class="label">Status</div>
-                <div class="value">Temporarily Offline</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="mono">ENTERING GRADE</label>
+              <select id="wl-grade" name="grade">
+                <option value="">Select Grade...</option>
+                <option value="9">9th Grade</option>
+                <option value="10">10th Grade</option>
+                <option value="11">11th Grade</option>
+                <option value="12">12th Grade</option>
+              </select>
             </div>
-
-            <div class="detail">
-                <div class="label">Reason</div>
-                <div class="value">Administrative Review & Authorization</div>
+            <div class="form-group">
+              <label class="mono">SCHOOL YEAR</label>
+              <select id="wl-year" name="schoolYear">
+                <option value="">Select Year...</option>
+                <option value="2026-2027">2026–2027</option>
+              </select>
             </div>
+          </div>
 
-            <div class="detail">
-                <div class="label">Expected Return</div>
-                <div class="value">Approximately 3 Weeks</div>
+          <div class="form-group">
+            <label class="mono" id="courses-label">INTEREST AREAS</label>
+            <div class="course-grid" id="courses-grid">
+              <label class="course-check"><input type="checkbox" value="Foundations of Programming" /> Programming</label>
+              <label class="course-check"><input type="checkbox" value="Foundations of Web Design" /> Web Design</label>
+              <label class="course-check"><input type="checkbox" value="AI Projects" /> Artificial Intelligence</label>
+              <label class="course-check"><input type="checkbox" value="Codrones Python" /> Drone Robotics</label>
             </div>
+          </div>
 
+          <div id="custom-fields-container"></div>
+
+          <div style="display:flex; justify-content:center; margin: 20px 0;">
+            <div class="cf-turnstile" data-sitekey="0x4AAAAAADYtX6FDJUQAavPj" data-theme="dark" id="turnstileWidget"></div>
+          </div>
+
+          <div id="form-message" style="text-align:center; font-family:var(--font-mono); font-size:0.8rem;"></div>
+
+          <button type="submit" class="btn-primary" id="joinBtn" style="width:100%;">SUBMIT INTERESTS</button>
+          
+          <div id="countDisplay" style="text-align:center; margin-top:16px; font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dim);"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <div class="section-header">
+        <div class="mono">// THE ROOM ITSELF</div>
+        <h2 class="section-title">INSIDE 1-240</h2>
+      </div>
+      <div class="gallery-grid" id="classroomGallery">
+        <!-- Dynamic -->
+        <div class="gallery-item"></div>
+        <div class="gallery-item"></div>
+        <div class="gallery-item"></div>
+        <div class="gallery-item"></div>
+      </div>
+    </section>
+
+    <section id="social">
+      <div class="section-header">
+        <div class="mono">// FOLLOW ALONG</div>
+        <h2 class="section-title">INSTAGRAM</h2>
+      </div>
+      <div class="card reveal" style="text-align: center; border-color: #E1306C;">
+        <div class="mono" style="color: #E1306C; margin-bottom: 16px;">@LMHSTECH</div>
+        <h3 style="margin-bottom: 20px;">WE POST THE GOOD STUFF HERE</h3>
+        <p style="color: var(--text-dim); max-width: 600px; margin: 0 auto; font-size: 1rem;">
+          Project builds, drone flights, whatever's happening in the room that week. Give it a follow if you want to see what we're actually up to.
+        </p>
+        <div style="margin-top: 30px;">
+          <a href="https://instagram.com/lmhstech" target="_blank" class="btn-secondary" style="border-color: #E1306C; color: #E1306C;">VISIT PROFILE</a>
         </div>
+      </div>
+    </section>
 
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="mono" style="margin-top:10px; font-size:0.6rem;">Built by the students who use it.</div>
     </div>
+  </footer>
 
-    <div class="footer">
-        © 2026 LMHSTech
-        <small>Thank you for your patience and support.</small>
-    </div>
+  <!-- ── SCRIPTS ────────────────────────────────────────────────────────────── -->
+  <script>
+    const API_BASE = 'https://main-api.lmhstech.com';
+    const SETTINGS_API = 'https://settings-api.lmhstech.com';
 
-</div>
+    // Scroll Reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
+    // Countdown
+    const TARGET = new Date('2026-08-10T08:00:00-04:00').getTime();
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = TARGET - now;
+      if (diff <= 0) return;
+      
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // Load dynamic content
+    async function loadDynamic() {
+      // Count
+      try {
+        const r = await fetch(`${API_BASE}/waitlist/count`);
+        const d = await r.json();
+        if (d.count !== undefined) {
+          document.getElementById('countDisplay').innerHTML = `<strong>${d.count}</strong> students have already shared their interests.`;
+        }
+      } catch(e) {}
+
+      // Form Config
+      try {
+        const r = await fetch(`${SETTINGS_API}/form-config`);
+        const { config } = await r.json();
+        if (config) {
+          if (config.courses) {
+            document.getElementById('courses-grid').innerHTML = config.courses.map(c => 
+              `<label class="course-check"><input type="checkbox" value="${c}" /> ${c}</label>`
+            ).join('');
+          }
+          // Grades
+          if (config.grades) {
+            document.getElementById('wl-grade').innerHTML = '<option value="">Select Grade...</option>' + 
+              config.grades.map(g => `<option value="${g.value}">${g.label}</option>`).join('');
+          }
+        }
+      } catch(e) {}
+
+      // Gallery
+      try {
+        const r = await fetch(`${SETTINGS_API}/homepage-images`);
+        const { images } = await r.json();
+        const gallery = document.getElementById('classroomGallery');
+        if (images && images.length) {
+          gallery.innerHTML = images.map(img => `
+            <div class="gallery-item">
+              <img src="${img.url}" alt="${img.caption || 'Lab'}" loading="lazy" />
+            </div>
+          `).join('');
+        } else {
+          gallery.innerHTML = `
+            <div style="grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--primary); padding: 60px; border-radius: 8px; text-align: center;">
+              <div class="mono" style="margin-bottom: 20px;">// PHOTOS COMING SOON</div>
+              <h3 style="font-family: var(--font-display); font-size: 2.5rem; margin-bottom: 16px;">WE'RE STILL SETTING UP</h3>
+              <p style="color: var(--text-dim); max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+                Room 1-240 is mid-renovation right now — new layout, new lighting, simulator stations going in. 
+                We'll swap these in for real photos once the dust settles.
+              </p>
+            </div>
+          `;
+        }
+      } catch(e) {
+        // Fallback already handled by the logic above
+      }
+    }
+    loadDynamic();
+
+    // Form Submission
+    const form = document.getElementById('waitlistForm');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('joinBtn');
+      const msg = document.getElementById('form-message');
+      
+      // Honeypot
+      if (document.getElementById('hp-website').value) return;
+
+      btn.disabled = true;
+      btn.textContent = 'TRANSMITTING...';
+
+      const selectedCourses = Array.from(form.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+      
+      const payload = {
+        grade: form.grade.value,
+        schoolYear: form.schoolYear.value,
+        courses: selectedCourses,
+        turnstileToken: turnstile.getResponse()
+      };
+
+      try {
+        const r = await fetch(`${API_BASE}/waitlist`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        
+        if (r.ok) {
+          msg.style.color = '#00FF00';
+          msg.textContent = 'SUCCESS: INTERESTS RECORDED.';
+          form.reset();
+        } else {
+          const err = await r.json();
+          msg.style.color = '#FF3333';
+          msg.textContent = `ERROR: ${err.message || 'SUBMISSION FAILED'}`;
+        }
+      } catch(e) {
+        msg.style.color = '#FF3333';
+        msg.textContent = 'ERROR: NETWORK FAILURE.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'SUBMIT INTERESTS';
+      }
+    };
+  </script>
 </body>
 </html>
