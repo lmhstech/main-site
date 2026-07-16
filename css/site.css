@@ -264,8 +264,12 @@ footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: cente
 .footer-links a:hover { color: var(--primary); }
 
 /* ── Reveal on scroll ─────────────────────────────────────────────────── */
-.reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.reveal.visible { opacity: 1; transform: translateY(0); }
+/* Content is visible by default. The fade-up animation only applies once
+   the tiny inline script in <head> confirms JS actually ran (adds .js to
+   <html>) — so if an external script ever fails to load or gets blocked,
+   nothing on the page stays stuck invisible. */
+.js .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.js .reveal.visible { opacity: 1; transform: translateY(0); }
 
 /* ── Loading state (shared) ──────────────────────────────────────────── */
 .loading-msg { text-align: center; color: var(--text-dim); font-family: var(--font-mono); font-size: 0.8rem; padding: 60px 0; }
