@@ -2,9 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Room 1-240 — What Should We Build Next?</title>
   <meta name="robots" content="noindex, nofollow" />
+
+  <!-- iPad kiosk / "Add to Home Screen" hardening -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Room 1-240" />
+  <link rel="apple-touch-icon" href="/fl_logo_lakemary.png" />
 
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta http-equiv="X-Frame-Options" content="DENY" />
@@ -28,74 +35,131 @@
       --primary: #E60000;
       --bg: #050505;
       --surface: #121212;
+      --surface-2: #191919;
       --text: #FFFFFF;
       --text-dim: #9a9aa2;
       --border: rgba(255,255,255,0.1);
       --font-display: 'Bebas Neue', sans-serif;
       --font-body: 'Rajdhani', sans-serif;
       --font-mono: 'Space Mono', monospace;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
     }
+
     * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { height:100%; }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    /* Kiosk device is fixed in place — no page scroll, no bounce, no zoom. */
+    html { overflow: hidden; }
     body {
-      background: radial-gradient(circle at 50% 0%, rgba(230,0,0,0.12), transparent 60%), var(--bg);
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(230,0,0,0.14), transparent 60%), var(--bg);
       color: var(--text);
       font-family: var(--font-body);
-      display:flex; align-items:center; justify-content:center;
-      padding: 24px;
-      overflow-x:hidden;
     }
-    .kiosk {
-      width:100%; max-width:640px;
+
+    /* Inputs need normal text-selection / editing behavior, unlike the rest of the kiosk shell */
+    textarea, input, select {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+      touch-action: manipulation;
     }
-    .brand { display:flex; align-items:center; gap:14px; justify-content:center; margin-bottom:28px; }
-    .brand img { width:44px; height:44px; }
+
+    .kiosk-shell {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: calc(18px + var(--safe-t)) calc(20px + var(--safe-r)) calc(14px + var(--safe-b)) calc(20px + var(--safe-l));
+    }
+
+    /* Pinned header — always visible, never scrolls away */
+    .brand {
+      flex: 0 0 auto;
+      display:flex; align-items:center; gap:12px; justify-content:center;
+      margin-bottom: clamp(10px, 2vh, 20px);
+    }
+    .brand img { width: 40px; height: 40px; }
     .brand-text { text-align:left; }
     .brand-text small { display:block; font-family:var(--font-mono); font-size:0.6rem; letter-spacing:0.2em; color:var(--primary); }
-    .brand-text span { font-family:var(--font-display); font-size:1.4rem; letter-spacing:0.05em; }
+    .brand-text span { font-family:var(--font-display); font-size:1.25rem; letter-spacing:0.05em; }
+
+    /* Scrollable middle zone — only kicks in if the on-screen keyboard
+       shrinks the viewport enough that content can't all fit; the header
+       and footer stay pinned regardless. */
+    .kiosk-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .kiosk { width:100%; max-width:640px; margin: 0 auto; }
 
     h1 {
       font-family:var(--font-display); letter-spacing:0.03em;
-      font-size: clamp(2.2rem, 7vw, 3.4rem); line-height:1.05;
-      text-align:center; margin-bottom:14px;
+      font-size: clamp(1.9rem, 5.2vh, 3rem); line-height:1.05;
+      text-align:center; margin-bottom: clamp(8px, 1.4vh, 14px);
     }
     h1 span { color: var(--primary); }
     .sub {
-      text-align:center; color:var(--text-dim); font-size:1.05rem;
-      max-width:480px; margin:0 auto 36px; line-height:1.5;
+      text-align:center; color:var(--text-dim); font-size: clamp(0.92rem, 1.8vh, 1.05rem);
+      max-width:480px; margin: 0 auto clamp(14px, 2.6vh, 28px); line-height:1.45;
     }
 
     .card {
       background: var(--surface); border:1px solid var(--border);
-      border-radius:16px; padding: 30px 26px;
+      border-radius:18px; padding: clamp(20px, 3vh, 30px) clamp(18px, 3vw, 26px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      width: 100%;
     }
 
     .hp { position:absolute; left:-9999px; }
 
     label { display:block; font-family:var(--font-mono); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
 
-    .role-row { display:flex; gap:10px; margin-bottom:22px; flex-wrap:wrap; }
+    .role-row { display:flex; gap:10px; margin-bottom: clamp(14px, 2.2vh, 22px); }
     .role-btn {
-      flex:1; min-width:110px; background:var(--bg); border:1.5px solid var(--border);
-      border-radius:10px; color:var(--text-dim); font-family:var(--font-body); font-weight:600;
-      font-size:0.95rem; padding:14px 10px; cursor:pointer; transition:0.15s;
+      flex:1; min-width:0; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; color:var(--text-dim); font-family:var(--font-body); font-weight:600;
+      font-size: clamp(0.85rem, 1.7vh, 1rem); padding: clamp(14px, 2.2vh, 18px) 8px;
+      min-height: 56px;
+      cursor:pointer; transition:0.15s;
     }
-    .role-btn.active { border-color:var(--primary); color:#fff; background:rgba(230,0,0,0.12); }
+    .role-btn.active { border-color:var(--primary); color:#fff; background:rgba(230,0,0,0.16); }
+    .role-btn:active { transform: scale(0.97); }
 
     textarea {
-      width:100%; background:var(--bg); border:1.5px solid var(--border);
-      border-radius:10px; color:#fff; font-family:var(--font-body); font-size:1.1rem;
-      padding:16px; min-height:140px; resize:vertical; margin-bottom:20px;
+      width:100%; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; color:#fff; font-family:var(--font-body); font-size: clamp(1rem, 2vh, 1.15rem);
+      padding:16px; height: clamp(90px, 16vh, 150px); resize:none;
+      margin-bottom: clamp(12px, 2vh, 20px);
     }
     textarea:focus { outline:none; border-color:var(--primary); }
     textarea::placeholder { color:#5a5a62; }
 
-    .optional-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:22px; }
+    .optional-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom: clamp(12px, 2vh, 22px); }
     .optional-row.single { grid-template-columns:1fr; }
     input, select {
-      width:100%; background:var(--bg); border:1.5px solid var(--border);
-      border-radius:10px; color:#fff; font-family:var(--font-body); font-size:1rem;
-      padding:13px 14px;
+      width:100%; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; color:#fff; font-family:var(--font-body); font-size:1rem;
+      padding:14px; min-height: 52px;
     }
     input:focus, select:focus { outline:none; border-color:var(--primary); }
     input::placeholder { color:#5a5a62; }
@@ -104,9 +168,10 @@
     .grade-wrap.show { display:block; }
 
     button.submit {
-      width:100%; background:var(--primary); border:none; border-radius:10px;
-      color:#fff; font-family:var(--font-display); font-size:1.3rem; letter-spacing:0.08em;
-      padding:16px; cursor:pointer; transition:0.15s;
+      width:100%; background:var(--primary); border:none; border-radius:12px;
+      color:#fff; font-family:var(--font-display); font-size: clamp(1.15rem, 2.4vh, 1.4rem); letter-spacing:0.08em;
+      padding: clamp(14px, 2.4vh, 18px); min-height: 58px;
+      cursor:pointer; transition:0.15s;
     }
     button.submit:active { transform:scale(0.98); }
     button.submit:disabled { opacity:0.5; }
@@ -114,20 +179,27 @@
     #err { font-family:var(--font-mono); font-size:0.78rem; color:#ff8a8a; text-align:center; margin-top:14px; min-height:18px; }
 
     /* Thank-you state */
-    #thanks { display:none; text-align:center; padding: 50px 20px; }
-    #thanks .check { font-size:3.5rem; margin-bottom:18px; }
-    #thanks h2 { font-family:var(--font-display); font-size:2.4rem; margin-bottom:12px; letter-spacing:0.04em; }
-    #thanks p { color:var(--text-dim); font-size:1.05rem; margin-bottom:26px; }
+    #thanks { display:none; text-align:center; padding: clamp(30px, 6vh, 60px) 20px; }
+    #thanks .check { font-size: clamp(2.6rem, 6vh, 3.6rem); margin-bottom:16px; }
+    #thanks h2 { font-family:var(--font-display); font-size: clamp(1.9rem, 5vh, 2.6rem); margin-bottom:12px; letter-spacing:0.04em; }
+    #thanks p { color:var(--text-dim); font-size:1.02rem; margin-bottom:24px; }
     #thanks .again { font-family:var(--font-mono); font-size:0.75rem; color:#5a5a62; }
 
     footer.hint {
-      text-align:center; margin-top:22px; font-family:var(--font-mono);
-      font-size:0.62rem; color:#4a4a52; letter-spacing:0.1em;
+      flex: 0 0 auto;
+      text-align:center; margin-top: clamp(8px, 1.6vh, 16px); font-family:var(--font-mono);
+      font-size:0.6rem; color:#4a4a52; letter-spacing:0.1em;
+    }
+
+    /* Landscape / short-viewport tightening (typical iPad-on-a-stand case) */
+    @media (max-height: 620px) {
+      .sub { display: none; }
+      h1 { font-size: clamp(1.5rem, 4.5vh, 2.2rem); margin-bottom: 10px; }
     }
   </style>
 </head>
 <body>
-  <div class="kiosk">
+  <div class="kiosk-shell">
     <div class="brand">
       <img src="/fl_logo_lakemary.png" alt="LMHS Rams" />
       <div class="brand-text">
@@ -136,52 +208,56 @@
       </div>
     </div>
 
-    <div class="card" id="formCard">
-      <h1>WHAT SHOULD WE<br/><span>BUILD NEXT?</span></h1>
-      <p class="sub">Room 1-240 is getting redone this year. Tell us what you'd actually want to see — a specific project, a tool, a topic, anything. Takes ten seconds, no name required.</p>
+    <div class="kiosk-main">
+      <div class="kiosk">
+        <div class="card" id="formCard">
+          <h1>WHAT SHOULD WE<br/><span>BUILD NEXT?</span></h1>
+          <p class="sub">Room 1-240 is getting redone this year. Tell us what you'd actually want to see — a specific project, a tool, a topic, anything. Takes ten seconds, no name required.</p>
 
-      <form id="kioskForm">
-        <input class="hp" type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
+          <form id="kioskForm" autocomplete="off">
+            <input class="hp" type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
 
-        <label>WHO'S ANSWERING?</label>
-        <div class="role-row" id="roleRow">
-          <button type="button" class="role-btn active" data-role="student">Student</button>
-          <button type="button" class="role-btn" data-role="parent">Parent / Family</button>
-          <button type="button" class="role-btn" data-role="visitor">Just Visiting</button>
+            <label>WHO'S ANSWERING?</label>
+            <div class="role-row" id="roleRow">
+              <button type="button" class="role-btn active" data-role="student">Student</button>
+              <button type="button" class="role-btn" data-role="parent">Parent / Family</button>
+              <button type="button" class="role-btn" data-role="visitor">Just Visiting</button>
+            </div>
+
+            <div class="grade-wrap show" id="gradeWrap">
+              <div class="optional-row single">
+                <select id="grade">
+                  <option value="">Grade (optional)</option>
+                  <option value="9">9th</option>
+                  <option value="10">10th</option>
+                  <option value="11">11th</option>
+                  <option value="12">12th</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="response">YOUR ANSWER</label>
+            <textarea id="response" maxlength="800" placeholder="More robotics stuff, a better couch, longer project time, whatever's on your mind..." required></textarea>
+
+            <div class="optional-row single">
+              <input type="text" id="name" maxlength="80" placeholder="Name (totally optional)" />
+            </div>
+
+            <button type="submit" class="submit" id="submitBtn">SEND IT</button>
+            <div id="err"></div>
+          </form>
         </div>
 
-        <div class="grade-wrap show" id="gradeWrap">
-          <div class="optional-row single">
-            <select id="grade">
-              <option value="">Grade (optional)</option>
-              <option value="9">9th</option>
-              <option value="10">10th</option>
-              <option value="11">11th</option>
-              <option value="12">12th</option>
-            </select>
-          </div>
+        <div class="card" id="thanks">
+          <div class="check">✅</div>
+          <h2>GOT IT</h2>
+          <p>Thanks — this actually gets read and used when we plan the room.</p>
+          <div class="again">Resetting for the next person in 5...</div>
         </div>
-
-        <label for="response">YOUR ANSWER</label>
-        <textarea id="response" maxlength="800" placeholder="More robotics stuff, a better couch, longer project time, whatever's on your mind..." required></textarea>
-
-        <div class="optional-row single">
-          <input type="text" id="name" maxlength="80" placeholder="Name (totally optional)" />
-        </div>
-
-        <button type="submit" class="submit" id="submitBtn">SEND IT</button>
-        <div id="err"></div>
-      </form>
+      </div>
     </div>
 
-    <div class="card" id="thanks">
-      <div class="check">✅</div>
-      <h2>GOT IT</h2>
-      <p>Thanks — this actually gets read and used when we plan the room.</p>
-      <div class="again">Resetting for the next person in 5...</div>
-    </div>
-
-    <footer class="hint">ROOM 1-240 ORIENTATION KIOSK</footer>
+    <footer class="hint">ROOM 1-240 ORIENTATION KIOSK · TAP TO ANSWER</footer>
   </div>
 
   <script>
@@ -194,6 +270,7 @@
         btn.classList.add('active');
         selectedRole = btn.dataset.role;
         document.getElementById('gradeWrap').classList.toggle('show', selectedRole === 'student');
+        markActivity();
       });
     });
 
@@ -262,7 +339,35 @@
       document.getElementById('gradeWrap').classList.add('show');
       document.getElementById('thanks').style.display = 'none';
       document.getElementById('formCard').style.display = 'block';
+      err.textContent = '';
     }
+
+    // ── Idle safety net ──────────────────────────────────────────────────
+    // This is a walk-up kiosk shared by many people back to back. The
+    // post-submit reset above handles the normal happy path, but if
+    // someone starts typing and then walks away without submitting, the
+    // next person shouldn't land on a half-written answer (or someone's
+    // typed name). After a stretch of no interaction on the form screen,
+    // quietly reset it. Generous timeout so it never interrupts someone
+    // mid-thought.
+    const IDLE_RESET_MS = 90 * 1000;
+    let idleTimer = null;
+
+    function markActivity() {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        const hasContent =
+          document.getElementById('response').value.trim() ||
+          document.getElementById('name').value.trim();
+        const onFormScreen = document.getElementById('formCard').style.display !== 'none';
+        if (hasContent && onFormScreen) resetKiosk();
+      }, IDLE_RESET_MS);
+    }
+
+    ['input', 'keydown', 'pointerdown', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, markActivity, { passive: true });
+    });
+    markActivity();
   </script>
 </body>
 </html>
