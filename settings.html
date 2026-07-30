@@ -1719,6 +1719,26 @@
 
   // ── Kiosk Feedback ───────────────────────────────────────────────────────────
   let kioskEntries = [];
+  let kioskFiltered = [];
+
+  // Both kiosks POST to the same /kiosk endpoint, which stores one free-text
+  // `response`. The trip kiosk (fieldtrip-kiosk-6r3m9.html) encodes its picks
+  // into that field in a fixed shape; unpack it here so the picks render as
+  // pills instead of one long line. Keep in sync with TRIP_PREFIX / the submit
+  // handler in fieldtrip-kiosk-6r3m9.html.
+  const TRIP_PREFIX = 'FIELD TRIP · ';
+
+  function parseTripResponse(text) {
+    const raw = text || '';
+    if (!raw.startsWith(TRIP_PREFIX)) return null;
+    const rest = raw.slice(TRIP_PREFIX.length);
+    const i = rest.indexOf(' · Why: ');
+    const picksPart = (i === -1 ? rest : rest.slice(0, i)).replace(/^Picks:\s*/, '');
+    return {
+      picks: picksPart.split(' | ').map(s => s.trim()).filter(Boolean),
+      why: i === -1 ? '' : rest.slice(i + ' · Why: '.length).trim(),
+    };
+  }
 
   function renderKioskFeedback() {
     dataKeyGate(document.getElementById('main-content'), loadKiosk);
@@ -1733,11 +1753,17 @@
 
   function drawKiosk(entries) {
     const ROLE_LABELS = { student: 'Student', parent: 'Parent / Family', visitor: 'Visitor' };
+    const tripCount = entries.filter(e => parseTripResponse(e.response)).length;
     document.getElementById('main-content').innerHTML = `
       <div class="page-title">KIOSK <span>FEEDBACK</span></div>
-      <div class="page-sub">// ${entries.length} responses from the orientation-day kiosk — "what should we build next?"</div>
+      <div class="page-sub">// ${entries.length} responses — ${entries.length - tripCount} from "what should we build next?", ${tripCount} trip picks</div>
       <div class="toolbar">
         <input class="search-input" id="kioskSearch" placeholder="Search responses…" />
+        <select class="filter-select" id="kioskType">
+          <option value="">Both Kiosks</option>
+          <option value="build">Room Build</option>
+          <option value="trip">Trip Picks</option>
+        </select>
         <select class="filter-select" id="kioskRole">
           <option value="">All Roles</option>
           <option value="student">Students</option>
@@ -1748,20 +1774,25 @@
       </div>
       <div id="kioskCards"></div>
     `;
+    kioskFiltered = entries;
     fillKioskCards(entries, ROLE_LABELS);
 
     document.getElementById('kioskSearch').addEventListener('input', filterKiosk);
+    document.getElementById('kioskType').addEventListener('change', filterKiosk);
     document.getElementById('kioskRole').addEventListener('change', filterKiosk);
     document.getElementById('kioskExport').addEventListener('click', exportKioskCsv);
 
     function filterKiosk() {
       const q = document.getElementById('kioskSearch').value.toLowerCase();
       const r = document.getElementById('kioskRole').value;
-      const filtered = kioskEntries.filter(e =>
-        (!q || (e.response||'').toLowerCase().includes(q) || (e.name||'').toLowerCase().includes(q)) &&
-        (!r || e.role === r)
-      );
-      fillKioskCards(filtered, ROLE_LABELS);
+      const t = document.getElementById('kioskType').value;
+      kioskFiltered = kioskEntries.filter(e => {
+        const isTrip = !!parseTripResponse(e.response);
+        return (!q || (e.response||'').toLowerCase().includes(q) || (e.name||'').toLowerCase().includes(q)) &&
+               (!r || e.role === r) &&
+               (!t || (t === 'trip' ? isTrip : !isTrip));
+      });
+      fillKioskCards(kioskFiltered, ROLE_LABELS);
     }
   }
 
@@ -1771,16 +1802,24 @@
     wrap.innerHTML = entries.map(e => {
       const d = new Date(e.timestamp);
       const dateStr = `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} · ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
+      const trip = parseTripResponse(e.response);
+      const body = trip
+        ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:${trip.why ? '10px' : '8px'};">
+             ${trip.picks.map(p => `<span class="td-pill pill-gray">📍 ${esc(p)}</span>`).join('')}
+           </div>
+           ${trip.why ? `<p style="font-size:1rem;font-weight:600;line-height:1.55;margin-bottom:8px;">${esc(trip.why)}</p>` : ''}`
+        : `<p style="font-size:1rem;font-weight:600;line-height:1.55;margin-bottom:8px;">${esc(e.response)}</p>`;
       return `<div class="act-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${trip ? '<span class="td-pill pill-red">Trip Picks</span>' : ''}
             <span class="td-pill pill-blue">${esc(ROLE_LABELS[e.role]||'Unspecified')}</span>
             ${e.grade ? `<span class="td-pill pill-gray">Grade ${esc(e.grade)}</span>` : ''}
             ${e.name ? `<span class="td-pill pill-green">${esc(e.name)}</span>` : ''}
           </div>
           <button class="btn-del" data-kiosk-del="${esc(e.id)}">DELETE</button>
         </div>
-        <p style="font-size:1rem;font-weight:600;line-height:1.55;margin-bottom:8px;">${esc(e.response)}</p>
+        ${body}
         <div class="td-mono">${dateStr}</div>
       </div>`;
     }).join('');
@@ -1801,11 +1840,19 @@
   }
 
   function exportKioskCsv() {
-    const header = 'Role,Grade,Name,Response,Submitted';
-    const lines = kioskEntries.map(e =>
-      [e.role||'', e.grade||'', e.name||'', e.response||'', e.timestamp]
-        .map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')
-    );
+    // Exports whatever the filters are currently showing, so "Trip Picks"
+    // + Export gives a clean tally sheet with one row per response.
+    const header = 'Kiosk,Role,Grade,Name,Destinations,Response,Submitted';
+    const lines = (kioskFiltered.length ? kioskFiltered : kioskEntries).map(e => {
+      const trip = parseTripResponse(e.response);
+      return [
+        trip ? 'Trip Picks' : 'Room Build',
+        e.role||'', e.grade||'', e.name||'',
+        trip ? trip.picks.join('; ') : '',
+        trip ? trip.why : (e.response||''),
+        e.timestamp,
+      ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+    });
     const csv = [header, ...lines].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
