@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Room 1-240 — Where Should We Go?</title>
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- iPad kiosk / "Add to Home Screen" hardening -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Room 1-240 Trip" />
+  <link rel="apple-touch-icon" href="/fl_logo_lakemary.png" />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data:;
+             connect-src 'self' https://main-api.lmhstech.com https://cloudflareinsights.com https://static.cloudflareinsights.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #E60000;
+      --bg: #050505;
+      --surface: #121212;
+      --surface-2: #191919;
+      --text: #FFFFFF;
+      --text-dim: #9a9aa2;
+      --border: rgba(255,255,255,0.1);
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body: 'Rajdhani', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-l: env(safe-area-inset-left, 0px);
+      --safe-r: env(safe-area-inset-right, 0px);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+    /* Kiosk device is fixed in place — no page scroll, no bounce, no zoom.
+       Unlike the "what should we build" kiosk, this one has a long pick list,
+       so the middle zone is expected to scroll on every visit. */
+    html { overflow: hidden; }
+    body {
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(230,0,0,0.14), transparent 60%), var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    /* Inputs need normal text-selection / editing behavior, unlike the rest of the kiosk shell */
+    textarea, input, select {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+      touch-action: manipulation;
+    }
+
+    .kiosk-shell {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: calc(18px + var(--safe-t)) calc(20px + var(--safe-r)) calc(14px + var(--safe-b)) calc(20px + var(--safe-l));
+    }
+
+    /* Pinned header — always visible, never scrolls away */
+    .brand {
+      flex: 0 0 auto;
+      display:flex; align-items:center; gap:12px; justify-content:center;
+      margin-bottom: clamp(10px, 2vh, 20px);
+    }
+    .brand img { width: 40px; height: 40px; }
+    .brand-text { text-align:left; }
+    .brand-text small { display:block; font-family:var(--font-mono); font-size:0.6rem; letter-spacing:0.2em; color:var(--primary); }
+    .brand-text span { font-family:var(--font-display); font-size:1.25rem; letter-spacing:0.05em; }
+
+    .kiosk-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .kiosk { width:100%; max-width:820px; margin: 0 auto; }
+
+    h1 {
+      font-family:var(--font-display); letter-spacing:0.03em;
+      font-size: clamp(1.9rem, 5.2vh, 3rem); line-height:1.05;
+      text-align:center; margin-bottom: clamp(8px, 1.4vh, 14px);
+    }
+    h1 span { color: var(--primary); }
+    .sub {
+      text-align:center; color:var(--text-dim); font-size: clamp(0.92rem, 1.8vh, 1.05rem);
+      max-width:540px; margin: 0 auto clamp(14px, 2.6vh, 28px); line-height:1.45;
+    }
+
+    .card {
+      background: var(--surface); border:1px solid var(--border);
+      border-radius:18px; padding: clamp(20px, 3vh, 30px) clamp(18px, 3vw, 26px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      width: 100%;
+    }
+
+    .hp { position:absolute; left:-9999px; }
+
+    label { display:block; font-family:var(--font-mono); font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+
+    .role-row { display:flex; gap:10px; margin-bottom: clamp(14px, 2.2vh, 22px); }
+    .role-btn {
+      flex:1; min-width:0; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; color:var(--text-dim); font-family:var(--font-body); font-weight:600;
+      font-size: clamp(0.85rem, 1.7vh, 1rem); padding: clamp(14px, 2.2vh, 18px) 8px;
+      min-height: 56px;
+      cursor:pointer; transition:0.15s;
+    }
+    .role-btn.active { border-color:var(--primary); color:#fff; background:rgba(230,0,0,0.16); }
+    .role-btn:active { transform: scale(0.97); }
+
+    /* ── Destination picker ────────────────────────────────────────────── */
+    .section-head {
+      display:flex; align-items:center; gap:12px;
+      margin: clamp(16px, 2.6vh, 26px) 0 6px;
+    }
+    .section-head:first-of-type { margin-top: 0; }
+    .section-head h2 {
+      font-family:var(--font-display); font-size: clamp(1.1rem, 2.4vh, 1.45rem);
+      letter-spacing:0.06em; white-space:nowrap;
+    }
+    .section-head .rule { flex:1; height:1px; background:var(--border); }
+    .section-note {
+      font-family:var(--font-body); font-size:0.88rem; color:var(--text-dim);
+      margin-bottom: 12px; line-height:1.4;
+    }
+
+    .group-label {
+      font-family:var(--font-mono); font-size:0.6rem; letter-spacing:0.16em;
+      text-transform:uppercase; color:#6a6a72; margin: 14px 0 8px;
+    }
+
+    .pick-grid {
+      display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap:10px;
+    }
+    .pick {
+      text-align:left; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; padding:12px 13px; min-height:74px;
+      color:var(--text); font-family:var(--font-body);
+      cursor:pointer; transition:0.15s;
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .pick strong { font-size:0.98rem; font-weight:700; line-height:1.2; }
+    .pick em { font-style:normal; font-family:var(--font-mono); font-size:0.62rem; letter-spacing:0.06em; color:#6a6a72; }
+    .pick span { font-size:0.82rem; color:var(--text-dim); line-height:1.3; }
+    .pick.active { border-color:var(--primary); background:rgba(230,0,0,0.16); }
+    .pick.active em { color:#ff9090; }
+    .pick.active span { color:#d8d8de; }
+    .pick:active { transform: scale(0.98); }
+
+    .counter {
+      position: sticky; bottom: 0;
+      background: linear-gradient(to top, var(--surface) 55%, rgba(18,18,18,0));
+      padding: 14px 0 2px;
+      font-family:var(--font-mono); font-size:0.68rem; letter-spacing:0.1em;
+      color:var(--text-dim); text-align:center;
+    }
+    .counter b { color:var(--primary); }
+
+    textarea {
+      width:100%; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; color:#fff; font-family:var(--font-body); font-size: clamp(1rem, 2vh, 1.15rem);
+      padding:16px; height: clamp(80px, 12vh, 120px); resize:none;
+      margin-bottom: clamp(12px, 2vh, 20px);
+    }
+    textarea:focus { outline:none; border-color:var(--primary); }
+    textarea::placeholder { color:#5a5a62; }
+
+    .optional-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom: clamp(12px, 2vh, 22px); }
+    .optional-row.single { grid-template-columns:1fr; }
+    input, select {
+      width:100%; background:var(--surface-2); border:1.5px solid var(--border);
+      border-radius:12px; color:#fff; font-family:var(--font-body); font-size:1rem;
+      padding:14px; min-height: 52px;
+    }
+    input:focus, select:focus { outline:none; border-color:var(--primary); }
+    input::placeholder { color:#5a5a62; }
+
+    .grade-wrap { display:none; }
+    .grade-wrap.show { display:block; }
+
+    button.submit {
+      width:100%; background:var(--primary); border:none; border-radius:12px;
+      color:#fff; font-family:var(--font-display); font-size: clamp(1.15rem, 2.4vh, 1.4rem); letter-spacing:0.08em;
+      padding: clamp(14px, 2.4vh, 18px); min-height: 58px;
+      cursor:pointer; transition:0.15s;
+    }
+    button.submit:active { transform:scale(0.98); }
+    button.submit:disabled { opacity:0.5; }
+
+    #err { font-family:var(--font-mono); font-size:0.78rem; color:#ff8a8a; text-align:center; margin-top:14px; min-height:18px; }
+
+    /* Thank-you state */
+    #thanks { display:none; text-align:center; padding: clamp(30px, 6vh, 60px) 20px; }
+    #thanks .check { font-size: clamp(2.6rem, 6vh, 3.6rem); margin-bottom:16px; }
+    #thanks h2 { font-family:var(--font-display); font-size: clamp(1.9rem, 5vh, 2.6rem); margin-bottom:12px; letter-spacing:0.04em; }
+    #thanks p { color:var(--text-dim); font-size:1.02rem; margin-bottom:24px; }
+    #thanks .again { font-family:var(--font-mono); font-size:0.75rem; color:#5a5a62; }
+
+    footer.hint {
+      flex: 0 0 auto;
+      text-align:center; margin-top: clamp(8px, 1.6vh, 16px); font-family:var(--font-mono);
+      font-size:0.6rem; color:#4a4a52; letter-spacing:0.1em;
+    }
+
+    /* Landscape / short-viewport tightening (typical iPad-on-a-stand case) */
+    @media (max-height: 620px) {
+      .sub { display: none; }
+      h1 { font-size: clamp(1.5rem, 4.5vh, 2.2rem); margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="kiosk-shell">
+    <div class="brand">
+      <img src="/fl_logo_lakemary.png" alt="LMHS Rams" />
+      <div class="brand-text">
+        <small>LAKE MARY HIGH SCHOOL</small>
+        <span>ROOM 1-240</span>
+      </div>
+    </div>
+
+    <div class="kiosk-main">
+      <div class="kiosk">
+        <div class="card" id="formCard">
+          <h1>WHERE DO YOU<br/><span>WANT TO GO?</span></h1>
+          <p class="sub">Room 1-240 is planning a trip this year. Tap up to <strong>three</strong> places you'd actually want to spend a day at — anywhere in Florida, or one of the bigger out-of-state ones. Ten seconds, no name required.</p>
+
+          <form id="kioskForm" autocomplete="off">
+            <input class="hp" type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off" />
+
+            <label>WHO'S ANSWERING?</label>
+            <div class="role-row" id="roleRow">
+              <button type="button" class="role-btn active" data-role="student">Student</button>
+              <button type="button" class="role-btn" data-role="parent">Parent / Family</button>
+              <button type="button" class="role-btn" data-role="visitor">Just Visiting</button>
+            </div>
+
+            <div class="grade-wrap show" id="gradeWrap">
+              <div class="optional-row single">
+                <select id="grade">
+                  <option value="">Grade (optional)</option>
+                  <option value="9">9th</option>
+                  <option value="10">10th</option>
+                  <option value="11">11th</option>
+                  <option value="12">12th</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Destination lists are data-driven so the picker markup, the
+                 counter and the submitted summary can never drift apart. -->
+            <div id="picker"></div>
+
+            <div class="counter" id="counter"><b>0</b> / 3 PICKED</div>
+
+            <div class="section-head">
+              <h2>ANYTHING WE MISSED?</h2><div class="rule"></div>
+            </div>
+            <div class="optional-row single">
+              <input type="text" id="writein" maxlength="60" placeholder="Somewhere else you'd rather go (optional)" />
+            </div>
+
+            <label for="why">WHY THAT ONE? (OPTIONAL)</label>
+            <textarea id="why" maxlength="280" placeholder="What you'd want to see or do there..."></textarea>
+
+            <div class="optional-row single">
+              <input type="text" id="name" maxlength="80" placeholder="Name (totally optional)" />
+            </div>
+
+            <button type="submit" class="submit" id="submitBtn">SEND IT</button>
+            <div id="err"></div>
+          </form>
+        </div>
+
+        <div class="card" id="thanks">
+          <div class="check">✅</div>
+          <h2>GOT IT</h2>
+          <p>Thanks — the picks actually get counted when we decide where we're going.</p>
+          <div class="again">Resetting for the next person in 5...</div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="hint">ROOM 1-240 TRIP KIOSK · TAP UP TO THREE</footer>
+  </div>
+
+  <script>
+    const API = 'https://main-api.lmhstech.com';
+    const MAX_PICKS = 3;
+
+    // ── Destinations ────────────────────────────────────────────────────
+    // `label` is what gets stored on the submission, so keep it short and
+    // self-explanatory when read cold in the admin panel months later.
+    const SECTIONS = [
+      {
+        title: 'IN FLORIDA',
+        note: 'Anywhere in the state is on the table — close-by afternoons all the way up to a full day on the road.',
+        groups: [
+          {
+            label: 'Right here — under an hour',
+            items: [
+              { label: 'Seminole State College — Sanford', meta: '15 min', blurb: 'Advanced manufacturing, IT and welding labs' },
+              { label: 'Orlando Sanford Intl Airport — Sanford', meta: '10 min', blurb: 'Airfield ops and aviation maintenance hangars' },
+              { label: 'Full Sail University — Winter Park', meta: '20 min', blurb: 'Game dev, audio and film production studios' },
+              { label: 'Orlando Science Center — Orlando', meta: '25 min', blurb: 'Four floors of hands-on STEM plus the dome theater' },
+              { label: 'UCF Engineering & Computer Science — Orlando', meta: '30 min', blurb: 'Robotics, cyber and sim labs on the main campus' },
+              { label: 'Lake Nona Medical City — Orlando', meta: '40 min', blurb: 'Med-tech, simulation and biotech corridor' },
+              { label: 'Valencia Advanced Manufacturing — Kissimmee', meta: '45 min', blurb: 'CNC, automation and mechatronics training floor' },
+              { label: 'Disney Imagination Campus — Lake Buena Vista', meta: '45 min', blurb: 'Ride engineering and design workshops on property' },
+            ],
+          },
+          {
+            label: 'Space Coast — about an hour east',
+            items: [
+              { label: 'Kennedy Space Center Visitor Complex — Merritt Island', meta: '1 hr', blurb: 'Atlantis, the Saturn V, and the astronaut training add-on' },
+              { label: 'Rocket launch viewing — Titusville', meta: '50 min', blurb: 'Watch an actual launch from across the river' },
+              { label: 'Cape Canaveral Space Force Museum — Cape Canaveral', meta: '1 hr 10', blurb: 'The original launch pads before KSC existed' },
+              { label: 'Embry-Riddle Aeronautical University — Daytona Beach', meta: '1 hr', blurb: 'Aerospace, drone and wind-tunnel labs' },
+            ],
+          },
+          {
+            label: 'Rest of the state — day trip',
+            items: [
+              { label: 'Florida Polytechnic University — Lakeland', meta: '1 hr 15', blurb: 'Florida\'s all-STEM public university' },
+              { label: 'MOSI — Tampa', meta: '1 hr 45', blurb: 'Museum of Science & Industry, big maker space' },
+              { label: 'UF Engineering + HiPerGator — Gainesville', meta: '2 hr', blurb: 'One of the fastest university supercomputers in the country' },
+              { label: 'MOSH — Jacksonville', meta: '2 hr 15', blurb: 'Museum of Science & History on the riverfront' },
+              { label: 'Frost Museum of Science — Miami', meta: '3 hr 30', blurb: 'Aquarium, planetarium and tech galleries downtown' },
+            ],
+          },
+        ],
+      },
+      {
+        title: 'OUT OF STATE',
+        note: 'The long-shot list. Every one of these is on Eastern time — same clock as home, so no time-zone weirdness on the schedule.',
+        groups: [
+          {
+            label: 'Big-name campuses',
+            items: [
+              { label: 'MIT — Cambridge, MA', meta: 'Eastern', blurb: 'Campus tour plus the MIT Museum and robotics labs' },
+              { label: 'Carnegie Mellon — Pittsburgh, PA', meta: 'Eastern', blurb: 'The Robotics Institute and CS buildings' },
+              { label: 'Georgia Tech — Atlanta, GA', meta: 'Eastern', blurb: 'Closest big-name engineering campus to us' },
+            ],
+          },
+          {
+            label: 'Space & aviation',
+            items: [
+              { label: 'NASA Goddard Space Flight Center — Greenbelt, MD', meta: 'Eastern', blurb: 'Visitor center and satellite mission control' },
+              { label: 'Smithsonian Udvar-Hazy Center — Chantilly, VA', meta: 'Eastern', blurb: 'Discovery, the Blackbird, and the Concorde under one roof' },
+              { label: 'NASA Glenn Visitor Center — Cleveland, OH', meta: 'Eastern', blurb: 'Inside the Great Lakes Science Center' },
+            ],
+          },
+          {
+            label: 'How things get built',
+            items: [
+              { label: 'The Henry Ford + Rouge Factory — Dearborn, MI', meta: 'Eastern', blurb: 'Walk a live truck assembly line' },
+              { label: 'BMW Zentrum & plant tour — Greer, SC', meta: 'Eastern', blurb: 'Closest full-size auto plant tour to Florida' },
+              { label: 'Intrepid Sea, Air & Space Museum — New York, NY', meta: 'Eastern', blurb: 'Carrier deck, a Concorde and the shuttle Enterprise' },
+            ],
+          },
+        ],
+      },
+    ];
+
+    let selectedRole = 'student';
+    const picks = new Set();
+
+    // ── Build the picker ────────────────────────────────────────────────
+    (function buildPicker() {
+      const wrap = document.getElementById('picker');
+      SECTIONS.forEach(section => {
+        const head = document.createElement('div');
+        head.className = 'section-head';
+        const h2 = document.createElement('h2');
+        h2.textContent = section.title;
+        const rule = document.createElement('div');
+        rule.className = 'rule';
+        head.append(h2, rule);
+        wrap.append(head);
+
+        const note = document.createElement('div');
+        note.className = 'section-note';
+        note.textContent = section.note;
+        wrap.append(note);
+
+        section.groups.forEach(group => {
+          const gl = document.createElement('div');
+          gl.className = 'group-label';
+          gl.textContent = group.label;
+          wrap.append(gl);
+
+          const grid = document.createElement('div');
+          grid.className = 'pick-grid';
+          group.items.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pick';
+            btn.dataset.label = item.label;
+
+            const name = document.createElement('strong');
+            const meta = document.createElement('em');
+            const blurb = document.createElement('span');
+            // Labels double as storage keys, so the visible name is the label
+            // minus its " — City" tail, which the meta line already implies.
+            const dash = item.label.indexOf(' — ');
+            name.textContent = dash === -1 ? item.label : item.label.slice(0, dash);
+            meta.textContent = dash === -1 ? item.meta : `${item.label.slice(dash + 3)} · ${item.meta}`;
+            blurb.textContent = item.blurb;
+            btn.append(name, meta, blurb);
+
+            btn.addEventListener('click', () => togglePick(btn));
+            grid.append(btn);
+          });
+          wrap.append(grid);
+        });
+      });
+    })();
+
+    function togglePick(btn) {
+      const label = btn.dataset.label;
+      const err = document.getElementById('err');
+      if (picks.has(label)) {
+        picks.delete(label);
+        btn.classList.remove('active');
+        err.textContent = '';
+      } else {
+        if (picks.size >= MAX_PICKS) {
+          err.textContent = `Three is the max — tap one of your picks to swap it out.`;
+          return;
+        }
+        picks.add(label);
+        btn.classList.add('active');
+        err.textContent = '';
+      }
+      updateCounter();
+      markActivity();
+    }
+
+    function updateCounter() {
+      document.getElementById('counter').innerHTML = `<b>${picks.size}</b> / ${MAX_PICKS} PICKED`;
+    }
+
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedRole = btn.dataset.role;
+        document.getElementById('gradeWrap').classList.toggle('show', selectedRole === 'student');
+        markActivity();
+      });
+    });
+
+    const form = document.getElementById('kioskForm');
+    const err = document.getElementById('err');
+
+    // The kiosk API stores a single free-text `response`, so the picks get
+    // folded into one line in a fixed shape that settings.html parses back
+    // out into destination pills. Keep this format and the parser in
+    // settings.html (parseTripResponse) in sync.
+    const TRIP_PREFIX = 'FIELD TRIP · ';
+    const clean = (s) => s.replace(/[|·]/g, '-').replace(/\s+/g, ' ').trim();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.textContent = '';
+
+      if (document.getElementById('hp-website').value) return; // honeypot
+
+      const writein = clean(document.getElementById('writein').value);
+      const why = clean(document.getElementById('why').value);
+
+      const all = [...picks];
+      if (writein) all.push(`Write-in: ${writein}`);
+      if (!all.length) {
+        err.textContent = 'Tap at least one place — or type your own above.';
+        return;
+      }
+
+      let response = `${TRIP_PREFIX}Picks: ${all.join(' | ')}`;
+      if (why) response += ` · Why: ${why}`;
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.textContent = 'SENDING...';
+
+      const payload = {
+        response,
+        role: selectedRole,
+        grade: selectedRole === 'student' ? document.getElementById('grade').value : '',
+        name: document.getElementById('name').value.trim(),
+        website: '',
+      };
+
+      try {
+        const r = await fetch(`${API}/kiosk`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (r.ok) {
+          showThanks();
+        } else {
+          const d = await r.json().catch(() => ({}));
+          err.textContent = d.error || 'Something went wrong — try again?';
+        }
+      } catch {
+        err.textContent = 'Network hiccup — try again?';
+      } finally {
+        btn.disabled = false; btn.textContent = 'SEND IT';
+      }
+    });
+
+    function showThanks() {
+      document.getElementById('formCard').style.display = 'none';
+      document.getElementById('thanks').style.display = 'block';
+      let secs = 5;
+      const label = document.querySelector('#thanks .again');
+      const t = setInterval(() => {
+        secs--;
+        label.textContent = `Resetting for the next person in ${secs}...`;
+        if (secs <= 0) {
+          clearInterval(t);
+          resetKiosk();
+        }
+      }, 1000);
+    }
+
+    function resetKiosk() {
+      form.reset();
+      picks.clear();
+      document.querySelectorAll('.pick.active').forEach(b => b.classList.remove('active'));
+      updateCounter();
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.role-btn[data-role="student"]').classList.add('active');
+      selectedRole = 'student';
+      document.getElementById('gradeWrap').classList.add('show');
+      document.getElementById('thanks').style.display = 'none';
+      document.getElementById('formCard').style.display = 'block';
+      document.querySelector('.kiosk-main').scrollTop = 0;
+      err.textContent = '';
+    }
+
+    // ── Idle safety net ──────────────────────────────────────────────────
+    // This is a walk-up kiosk shared by many people back to back. The
+    // post-submit reset above handles the normal happy path, but if
+    // someone starts picking and then walks away without submitting, the
+    // next person shouldn't land on someone else's half-finished answer
+    // (or their typed name). After a stretch of no interaction on the form
+    // screen, quietly reset it. Generous timeout so it never interrupts
+    // someone mid-thought.
+    const IDLE_RESET_MS = 90 * 1000;
+    let idleTimer = null;
+
+    function markActivity() {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        const hasContent =
+          picks.size ||
+          document.getElementById('writein').value.trim() ||
+          document.getElementById('why').value.trim() ||
+          document.getElementById('name').value.trim();
+        const onFormScreen = document.getElementById('formCard').style.display !== 'none';
+        if (hasContent && onFormScreen) resetKiosk();
+      }, IDLE_RESET_MS);
+    }
+
+    ['input', 'keydown', 'pointerdown', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, markActivity, { passive: true });
+    });
+    updateCounter();
+    markActivity();
+  </script>
+</body>
+</html>
