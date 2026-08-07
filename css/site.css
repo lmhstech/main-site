@@ -2,6 +2,8 @@
    Room 1-240 — shared site styles
    Used by: index.html, courses.html, updates.html, gallery.html,
             events.html, join.html
+   (settings.html and the kiosk pages carry their own <style> block
+   and deliberately do not link this file.)
    ============================================================ */
 
 :root {
@@ -13,18 +15,36 @@
   --text:       #FFFFFF;
   --text-dim:   #A0A0A0;
   --border:     rgba(255, 255, 255, 0.08);
+  --border-hi:  rgba(255, 255, 255, 0.16);
   --accent:     #FF3333;
+
+  /* Personal Finance course lives on its own site (finance.lmhstech.com).
+     It gets its own accent so an off-site link never reads as just another
+     red button on this one. */
+  --finance:     #FFB400;
+  --finance-rgb: 255, 180, 0;
 
   --font-display: 'Bebas Neue', sans-serif;
   --font-body:    'Rajdhani', sans-serif;
   --font-mono:    'Space Mono', monospace;
 
   --transition: 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out:   cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-soft:  cubic-bezier(0.4, 0, 0.2, 1);
+  --fast:       0.2s var(--ease-out);
+
+  /* Nav height is referenced by the mobile drawer and the hero video, so it
+     lives here instead of being hardcoded in three places. */
+  --nav-h: 81px;
 }
 
 /* ── Reset & Base ─────────────────────────────────────────────────────── */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Anchor targets were landing underneath the sticky nav. */
+  scroll-padding-top: calc(var(--nav-h) + 20px);
+}
 body {
   background: var(--bg);
   color: var(--text);
@@ -33,7 +53,34 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  /* The hero video layer is absolutely positioned against the page. */
+  position: relative;
 }
+/* Tells the browser to render form controls, scrollbars and the like dark —
+   without it, selects and date inputs on join.html render as light widgets
+   on a black page. */
+:root { color-scheme: dark; }
+
+img, video { max-width: 100%; }
+::selection { background: rgba(var(--primary-rgb), 0.85); color: #fff; }
+
+/* Keyboard focus needs to be visible; mouse clicks shouldn't draw a ring. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Scrollbar, so it doesn't sit as a bright light-grey strip next to a
+   near-black page. */
+* { scrollbar-width: thin; scrollbar-color: var(--surface-2) var(--bg); }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--surface-2); border-radius: 6px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover { background: #2b2b2b; }
 
 /* ── Typography ───────────────────────────────────────────────────────── */
 h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1; }
@@ -45,6 +92,17 @@ a { color: inherit; }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 section { padding: 100px 0; position: relative; }
 main.container section:first-child { padding-top: 60px; }
+/* Sits above the fixed background canvas and the hero video layer. */
+main { position: relative; z-index: 1; }
+
+/* ── Scroll progress bar ──────────────────────────────────────────────── */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; height: 2px; width: 100%;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--finance));
+  z-index: 200; pointer-events: none;
+  will-change: transform;
+}
 
 /* ── Background ───────────────────────────────────────────────────────── */
 .bg-canvas {
@@ -59,19 +117,82 @@ main.container section:first-child { padding-top: 60px; }
     linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 80px 80px;
   mask-image: radial-gradient(circle at 50% 50%, black, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black, transparent 80%);
+  animation: grid-drift 24s linear infinite;
+}
+@keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to   { background-position: 80px 80px, 80px 80px; }
+}
+
+/* ── Hero background video (home) ─────────────────────────────────────── */
+/* Full-bleed, sits behind the nav and the hero copy. The <video> starts at
+   opacity 0 and fades in only once it has actual frames to show, so a slow
+   connection shows the gradient rather than a black rectangle.
+   site.js decides whether to load it at all — see the note there. */
+.hero-video {
+  position: absolute; top: 0; left: 0; right: 0;
+  height: clamp(560px, 100vh, 960px);
+  z-index: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, rgba(var(--primary-rgb), 0.22), transparent 65%);
+}
+.hero-video video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.4s var(--ease-soft), transform 12s linear;
+}
+.hero-video video.is-ready {
+  opacity: 0.5;
+  transform: scale(1);
+}
+/* Two scrims: one darkens the whole frame so white type stays readable, one
+   fades the bottom edge into the page background so the video has no seam. */
+.hero-video::after {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(to bottom,
+      rgba(5,5,5,0.72) 0%,
+      rgba(5,5,5,0.45) 35%,
+      rgba(5,5,5,0.80) 78%,
+      var(--bg) 100%),
+    radial-gradient(ellipse at 50% 40%, transparent 20%, rgba(5,5,5,0.55) 85%);
 }
 
 /* ── Navigation ───────────────────────────────────────────────────────── */
 nav {
   position: sticky; top: 0; z-index: 100;
   padding: 18px 0;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background var(--fast), border-color var(--fast), backdrop-filter var(--fast), padding var(--fast);
+}
+/* Only solid once you've scrolled — over the hero video it stays clear.
+   site.js toggles .scrolled; pages without JS get the solid bar immediately
+   via the .no-js rule below, which is the safe default. */
+nav.scrolled {
   background: rgba(5, 5, 5, 0.85);
   backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom-color: var(--border);
+  padding: 12px 0;
 }
+html:not(.js) nav { background: rgba(5,5,5,0.85); border-bottom-color: var(--border); }
+
 .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .nav-brand { display: flex; align-items: center; gap: 16px; text-decoration: none; color: inherit; flex-shrink: 0; }
-.ram-logo { width: 44px; height: 44px; filter: drop-shadow(0 0 15px rgba(var(--primary-rgb), 0.4)); }
+.ram-logo {
+  width: 44px; height: 44px;
+  filter: drop-shadow(0 0 15px rgba(var(--primary-rgb), 0.4));
+  transition: transform var(--transition), filter var(--transition);
+}
+.nav-brand:hover .ram-logo {
+  transform: scale(1.08) rotate(-4deg);
+  filter: drop-shadow(0 0 22px rgba(var(--primary-rgb), 0.75));
+}
 .nav-title { display: flex; flex-direction: column; }
 .nav-title small { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--primary); font-weight: 700; }
 .nav-title span { font-family: var(--font-display); font-size: 1.3rem; }
@@ -81,40 +202,89 @@ nav {
   list-style: none; flex: 1; justify-content: center;
 }
 .nav-links a {
-  display: block;
+  position: relative; display: block;
   font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--text-dim); text-decoration: none;
-  padding: 10px 16px; border-radius: 4px;
-  transition: var(--transition);
+  padding: 10px 14px; border-radius: 4px;
+  transition: color var(--fast), background var(--fast);
+}
+/* Underline wipes in from the left on hover and stays put when active.
+   Previously this was a block-level ::after with a margin, which changed the
+   link's height and nudged the whole nav down by 10px on the active page. */
+.nav-links a::after {
+  content: '';
+  position: absolute; left: 14px; right: 14px; bottom: 4px;
+  height: 2px; border-radius: 2px; background: var(--primary);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.3s var(--ease-out);
 }
 .nav-links a:hover { color: var(--text); background: var(--surface); }
+.nav-links a:hover::after { transform: scaleX(1); }
 .nav-links a.active { color: var(--text); background: var(--surface-2); }
-.nav-links a.active::after { content: ''; display: block; height: 2px; background: var(--primary); margin-top: 8px; border-radius: 2px; }
+.nav-links a.active::after { transform: scaleX(1); }
+
 .nav-cta {
   font-family: var(--font-mono) !important; font-size: 0.68rem !important;
   border: 1px solid var(--primary); color: var(--primary) !important;
   white-space: nowrap; flex-shrink: 0;
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
 }
-.nav-cta:hover { background: var(--primary) !important; color: white !important; }
+.nav-cta::after { display: none; }
+.nav-cta:hover {
+  background: var(--primary) !important; color: white !important;
+  box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.35);
+  transform: translateY(-1px);
+}
+
+/* Off-site link (Personal Finance). Marked with an arrow so it's obvious it
+   leaves this site, and tinted with the finance accent. */
+.nav-ext { color: var(--finance) !important; white-space: nowrap; }
+.nav-ext::after { background: var(--finance); }
+.nav-ext .ext-arrow {
+  display: inline-block; margin-left: 5px; font-size: 0.85em;
+  transition: transform var(--fast);
+}
+.nav-ext:hover { background: rgba(var(--finance-rgb), 0.10) !important; }
+.nav-ext:hover .ext-arrow { transform: translate(2px, -2px); }
 
 .nav-toggle {
   display: none; background: none; border: none; color: var(--text);
   font-size: 1.6rem; cursor: pointer; padding: 4px 8px; line-height: 1;
+  transition: transform var(--fast), color var(--fast);
 }
+.nav-toggle:hover { color: var(--primary); transform: scale(1.1); }
+.nav-toggle:active { transform: scale(0.94); }
 
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .nav-links {
-    position: fixed; top: 81px; left: 0; right: 0; bottom: 0;
+    position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0;
     flex-direction: column; justify-content: flex-start; align-items: stretch;
-    background: rgba(5,5,5,0.98); backdrop-filter: blur(20px);
+    background: rgba(5,5,5,0.98); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     padding: 20px; gap: 8px;
-    transform: translateX(100%); transition: transform 0.3s ease;
+    transform: translateX(100%);
+    transition: transform 0.35s var(--ease-out), visibility 0.35s;
+    visibility: hidden;
+    overflow-y: auto;
     z-index: 99;
   }
-  .nav-links.open { transform: translateX(0); }
+  .nav-links.open { transform: translateX(0); visibility: visible; }
   .nav-links a { font-size: 1rem; padding: 16px; border: 1px solid var(--border); border-radius: 6px; }
-  .nav-links a.active::after { display: none; }
+  .nav-links a::after { display: none; }
   .nav-toggle { display: block; }
+
+  /* Drawer items cascade in rather than all appearing at once. */
+  .nav-links li {
+    opacity: 0; transform: translateX(24px);
+    transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+  .nav-links.open li { opacity: 1; transform: translateX(0); }
+  .nav-links.open li:nth-child(1) { transition-delay: 0.05s; }
+  .nav-links.open li:nth-child(2) { transition-delay: 0.09s; }
+  .nav-links.open li:nth-child(3) { transition-delay: 0.13s; }
+  .nav-links.open li:nth-child(4) { transition-delay: 0.17s; }
+  .nav-links.open li:nth-child(5) { transition-delay: 0.21s; }
+  .nav-links.open li:nth-child(6) { transition-delay: 0.25s; }
+  .nav-links.open li:nth-child(7) { transition-delay: 0.29s; }
 }
 
 /* ── Page header (subpages) ──────────────────────────────────────────── */
@@ -123,56 +293,243 @@ nav {
 .page-hero h1 { font-size: clamp(2.8rem, 8vw, 5.5rem); margin-bottom: 20px; }
 .page-hero p { max-width: 640px; margin: 0 auto; color: var(--text-dim); font-size: 1.15rem; }
 
+/* Subpage headers animate in on load, same sequence as the home hero. */
+.js .page-hero > * { animation: rise-in 0.8s var(--ease-out) both; }
+.js .page-hero .mono { animation-delay: 0.05s; }
+.js .page-hero h1   { animation-delay: 0.15s; }
+.js .page-hero p    { animation-delay: 0.25s; }
+
 /* ── Hero (home) ──────────────────────────────────────────────────────── */
 .hero { text-align: center; padding: 100px 0 100px; }
 .hero-eyebrow { margin-bottom: 24px; }
 .hero-title { font-size: clamp(4rem, 15vw, 10rem); margin-bottom: 32px; line-height: 0.85; }
-.hero-title .outline { -webkit-text-stroke: 1.5px var(--text); color: transparent; opacity: 0.3; }
+.hero-title .outline {
+  -webkit-text-stroke: 1.5px var(--text); color: transparent; opacity: 0.3;
+  transition: opacity 0.6s var(--ease-out), -webkit-text-stroke-color 0.6s var(--ease-out);
+}
+.hero:hover .hero-title .outline { opacity: 0.55; -webkit-text-stroke-color: var(--primary); }
 .hero-sub { max-width: 600px; margin: 0 auto 40px; color: var(--text-dim); font-size: 1.2rem; }
 
+/* Staggered intro. `both` holds the from-state before the delay elapses, so
+   nothing flashes at full opacity first. */
+.js .hero > * { animation: rise-in 0.9s var(--ease-out) both; }
+.js .hero-eyebrow { animation-delay: 0.10s; }
+.js .hero-title   { animation-delay: 0.20s; }
+.js .hero-sub     { animation-delay: 0.35s; }
+.js .hero .btn-primary { animation-delay: 0.48s; }
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scroll cue under the hero. */
+.scroll-cue {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  margin-top: 56px;
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em;
+  color: var(--text-dim); text-decoration: none;
+  transition: color var(--fast);
+}
+.scroll-cue:hover { color: var(--primary); }
+.scroll-cue span.line {
+  display: block; width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--primary), transparent);
+  animation: cue-pulse 2.2s var(--ease-soft) infinite;
+}
+@keyframes cue-pulse {
+  0%, 100% { opacity: 0.35; transform: scaleY(0.6); transform-origin: 50% 0; }
+  50%      { opacity: 1;    transform: scaleY(1);   transform-origin: 50% 0; }
+}
+.js .scroll-cue { animation: rise-in 0.9s var(--ease-out) both; animation-delay: 0.6s; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
 .btn-primary {
+  position: relative; overflow: hidden;
   display: inline-block; background: var(--primary); color: white; text-decoration: none;
-  font-family: var(--font-display); font-size: 1.2rem; padding: 16px 48px; border-radius: 4px;
-  transition: var(--transition); border: none; cursor: pointer;
+  font-family: var(--font-display); font-size: 1.2rem; line-height: 1.2; padding: 16px 48px; border-radius: 4px;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  border: none; cursor: pointer;
 }
-.btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(var(--primary-rgb), 0.3); }
+/* Light sweeps across on hover. */
+.btn-primary::before {
+  content: '';
+  position: absolute; top: 0; bottom: 0; left: -80%; width: 60%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.28), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.65s var(--ease-soft);
+}
+.btn-primary:hover::before { left: 130%; }
+.btn-primary:hover { background: var(--accent); transform: translateY(-3px); box-shadow: 0 14px 34px rgba(var(--primary-rgb), 0.38); }
+.btn-primary:active { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(var(--primary-rgb), 0.3); }
+
 .btn-secondary {
+  position: relative; overflow: hidden; isolation: isolate;
   display: inline-block; background: transparent; color: var(--text); text-decoration: none;
-  font-family: var(--font-display); font-size: 1.1rem; padding: 14px 40px; border-radius: 4px;
-  border: 1px solid var(--border); transition: var(--transition);
+  font-family: var(--font-display); font-size: 1.1rem; line-height: 1.2; padding: 14px 40px; border-radius: 4px;
+  border: 1px solid var(--border); transition: border-color var(--transition), color var(--transition), transform var(--transition);
 }
-.btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+/* Fill wipes up from the bottom. */
+.btn-secondary::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  background: rgba(var(--primary-rgb), 0.12);
+  transform: scaleY(0); transform-origin: 50% 100%;
+  transition: transform 0.35s var(--ease-out);
+}
+.btn-secondary:hover::before { transform: scaleY(1); }
+.btn-secondary:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+.btn-secondary:active { transform: translateY(0); }
+
+/* Finance-accent variant of the primary button, for the off-site link. */
+.btn-finance {
+  background: var(--finance); color: #1a1200;
+}
+.btn-finance:hover { background: #ffc633; box-shadow: 0 14px 34px rgba(var(--finance-rgb), 0.34); }
+.btn-finance:active { box-shadow: 0 6px 16px rgba(var(--finance-rgb), 0.28); }
+.btn-finance .ext-arrow { display: inline-block; transition: transform var(--transition); }
+.btn-finance:hover .ext-arrow { transform: translate(3px, -3px); }
 
 /* ── Marquee ──────────────────────────────────────────────────────────── */
-.marquee { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 30px 0; overflow: hidden; white-space: nowrap; }
+.marquee {
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 30px 0; overflow: hidden; white-space: nowrap;
+  /* Ends fade out instead of hard-cutting at the viewport edge. */
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
 .marquee-content { display: inline-block; animation: marquee 40s linear infinite; }
-.marquee-item { font-family: var(--font-display); font-size: 1.5rem; margin-right: 60px; color: var(--text-dim); }
+.marquee:hover .marquee-content { animation-play-state: paused; }
+.marquee-item {
+  font-family: var(--font-display); font-size: 1.5rem; margin-right: 60px; color: var(--text-dim);
+  transition: color var(--fast);
+}
+.marquee-item:hover { color: var(--text); }
 .marquee-item::before { content: '//'; margin-right: 15px; color: var(--primary); }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* ── Cards / Grid ─────────────────────────────────────────────────────── */
 .section-header { margin-bottom: 60px; }
-.section-title { font-size: 4rem; margin-bottom: 16px; }
+.section-title { font-size: 4rem; margin-bottom: 16px; position: relative; display: inline-block; }
+/* Accent rule under the heading, drawn in when the header scrolls into view. */
+.section-title::after {
+  content: '';
+  position: absolute; left: 0; bottom: -10px; height: 3px; width: 100%;
+  background: linear-gradient(90deg, var(--primary), transparent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease-out) 0.15s;
+}
+.js .section-header.visible .section-title::after,
+html:not(.js) .section-title::after { transform: scaleX(1); }
+
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
 
 .card {
   background: var(--surface); border: 1px solid var(--border); padding: 40px; border-radius: 8px;
-  transition: var(--transition); position: relative; overflow: hidden;
+  transition: border-color var(--transition), background var(--transition), transform var(--transition), box-shadow var(--transition);
+  position: relative; overflow: hidden;
 }
-.card:hover { border-color: var(--primary); background: var(--surface-2); transform: translateY(-5px); }
-.card-icon { font-size: 2.5rem; margin-bottom: 24px; display: block; }
+/* Accent bar sweeps across the top edge on hover. */
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), transparent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.5s var(--ease-out);
+}
+.card:hover::before { transform: scaleX(1); }
+.card:hover {
+  border-color: var(--primary); background: var(--surface-2); transform: translateY(-6px);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.55), 0 0 0 1px rgba(var(--primary-rgb), 0.14);
+}
+.card-icon {
+  font-size: 2.5rem; margin-bottom: 24px; display: block;
+  transition: transform 0.45s var(--ease-out);
+}
+.card:hover .card-icon { transform: translateY(-4px) scale(1.12) rotate(-6deg); }
 .card h3 { font-size: 2rem; margin-bottom: 16px; }
 .card p { color: var(--text-dim); font-size: 1rem; line-height: 1.6; }
 
 .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
-.tag { font-family: var(--font-mono); font-size: 0.6rem; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 2px; color: var(--text-dim); }
+.tag {
+  font-family: var(--font-mono); font-size: 0.6rem; background: rgba(255,255,255,0.05);
+  padding: 4px 10px; border-radius: 2px; color: var(--text-dim);
+  transition: background var(--fast), color var(--fast), transform var(--fast);
+}
+.card:hover .tag { background: rgba(var(--primary-rgb), 0.12); color: #ffb3b3; }
+.tag:hover { transform: translateY(-2px); }
 
 .see-more-link {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 40px;
   font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--primary); text-decoration: none;
+  transition: color var(--fast), gap var(--fast);
 }
-.see-more-link:hover { color: var(--accent); }
+.see-more-link:hover { color: var(--accent); gap: 14px; }
+
+/* ── Personal Finance callout (links out to finance.lmhstech.com) ─────── */
+.finance-panel {
+  position: relative; overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(var(--finance-rgb), 0.08), transparent 55%),
+    var(--surface);
+  border: 1px solid rgba(var(--finance-rgb), 0.28);
+  border-radius: 14px;
+  padding: 56px;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.finance-panel::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--finance), rgba(var(--finance-rgb), 0.15), transparent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.8s var(--ease-out);
+}
+.js .finance-panel.visible::before,
+html:not(.js) .finance-panel::before { transform: scaleX(1); }
+/* Slow drifting glow so the panel isn't a flat block. */
+.finance-panel::after {
+  content: '';
+  position: absolute; width: 460px; height: 460px; right: -140px; top: -180px;
+  background: radial-gradient(circle, rgba(var(--finance-rgb), 0.14), transparent 65%);
+  pointer-events: none;
+  animation: finance-glow 9s var(--ease-soft) infinite alternate;
+}
+@keyframes finance-glow {
+  from { transform: translate(0, 0) scale(1); opacity: 0.75; }
+  to   { transform: translate(-40px, 30px) scale(1.15); opacity: 1; }
+}
+.finance-panel:hover {
+  border-color: rgba(var(--finance-rgb), 0.55);
+  transform: translateY(-4px);
+  box-shadow: 0 22px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(var(--finance-rgb), 0.18);
+}
+.finance-panel > * { position: relative; z-index: 1; }
+.finance-panel .mono { color: var(--finance); }
+.finance-panel h2 {
+  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+  margin: 16px 0 20px;
+  /* Wide enough to break as two lines on a desktop panel rather than four. */
+  max-width: 22ch;
+}
+.finance-panel p { color: var(--text-dim); font-size: 1.1rem; max-width: 62ch; margin-bottom: 28px; }
+.finance-topics { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+.finance-topics .tag {
+  font-size: 0.68rem; padding: 7px 14px; border-radius: 20px;
+  background: rgba(var(--finance-rgb), 0.10);
+  border: 1px solid rgba(var(--finance-rgb), 0.22);
+  color: rgba(255, 210, 120, 0.95);
+}
+.finance-panel:hover .finance-topics .tag { background: rgba(var(--finance-rgb), 0.10); color: rgba(255, 210, 120, 0.95); }
+.finance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.finance-host {
+  font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+@media (max-width: 768px) {
+  .finance-panel { padding: 34px 24px; border-radius: 10px; }
+  .finance-panel p { font-size: 1rem; }
+}
 
 /* ── Waitlist / interest form ─────────────────────────────────────────── */
 .waitlist-section { background: var(--surface); border-radius: 12px; padding: 60px; margin-top: 60px; }
@@ -182,21 +539,45 @@ nav {
 input, select, textarea {
   background: var(--bg); border: 1px solid var(--border); padding: 16px; color: white;
   font-family: var(--font-body); border-radius: 4px; font-size: 1rem;
+  transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
 }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+input:hover, select:hover, textarea:hover { border-color: var(--border-hi); }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.16);
+  background: #0a0a0a;
+}
 .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .course-check {
   display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--bg);
-  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.9rem; transition: var(--transition);
+  border: 1px solid var(--border); border-radius: 4px; cursor: pointer; font-size: 0.9rem;
+  transition: border-color var(--fast), background var(--fast), transform var(--fast);
 }
-.course-check:hover { border-color: var(--primary); }
+.course-check:hover { border-color: var(--primary); transform: translateY(-2px); background: var(--surface-2); }
+.course-check:active { transform: translateY(0); }
 .course-check input { width: 18px; height: 18px; accent-color: var(--primary); }
 
 /* ── Gallery ──────────────────────────────────────────────────────────── */
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-.gallery-item { aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
-.gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
-.gallery-item:hover img { transform: scale(1.05); }
+.gallery-item {
+  aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; background: var(--surface);
+  border: 1px solid var(--border); position: relative;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.gallery-item::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(var(--primary-rgb), 0.28), transparent 55%);
+  opacity: 0; transition: opacity var(--transition);
+  pointer-events: none;
+}
+.gallery-item:hover {
+  border-color: var(--primary); transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(0,0,0,0.5);
+}
+.gallery-item:hover::after { opacity: 1; }
+.gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-out); }
+.gallery-item:hover img { transform: scale(1.07); }
 .empty-state {
   grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--primary); padding: 60px;
   border-radius: 8px; text-align: center;
@@ -214,39 +595,84 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .update-post h2 { font-size: clamp(2.2rem, 6vw, 3.5rem); margin-bottom: 24px; }
 .update-intro { color: var(--text-dim); font-size: 1.15rem; max-width: 720px; margin-bottom: 50px; }
 .update-sections { display: grid; gap: 28px; margin-bottom: 50px; }
-.update-section-item { display: flex; gap: 20px; padding: 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
-.update-section-emoji { font-size: 2rem; flex-shrink: 0; }
+.update-section-item {
+  display: flex; gap: 20px; padding: 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  transition: border-color var(--fast), transform var(--fast), background var(--fast);
+}
+.update-section-item:hover { border-color: rgba(var(--primary-rgb), 0.4); transform: translateX(6px); background: #0b0b0b; }
+.update-section-emoji { font-size: 2rem; flex-shrink: 0; transition: transform var(--transition); }
+.update-section-item:hover .update-section-emoji { transform: scale(1.15) rotate(-8deg); }
 .update-section-item h3 { font-size: 1.4rem; margin-bottom: 8px; text-transform: none; letter-spacing: 0; }
 .update-section-item p { color: var(--text-dim); font-size: 0.98rem; }
 .update-pills { display: flex; flex-wrap: wrap; gap: 10px; }
-.update-pill { font-family: var(--font-mono); font-size: 0.7rem; background: var(--bg); border: 1px solid var(--border); padding: 8px 16px; border-radius: 20px; color: var(--text-dim); }
+.update-pill {
+  font-family: var(--font-mono); font-size: 0.7rem; background: var(--bg); border: 1px solid var(--border);
+  padding: 8px 16px; border-radius: 20px; color: var(--text-dim);
+  transition: border-color var(--fast), color var(--fast), transform var(--fast);
+}
+.update-pill:hover { border-color: var(--primary); color: var(--text); transform: translateY(-2px); }
 
 /* ── Activities ("Only in Room 1-240") ───────────────────────────────── */
-.activity-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 36px; display: flex; gap: 24px; }
+.activity-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 36px;
+  display: flex; gap: 24px; position: relative; overflow: hidden;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.activity-card::before {
+  content: '';
+  position: absolute; top: 0; bottom: 0; left: 0; width: 3px;
+  background: linear-gradient(to bottom, var(--primary), transparent);
+  transform: scaleY(0); transform-origin: 50% 0;
+  transition: transform 0.5s var(--ease-out);
+}
+.activity-card:hover::before { transform: scaleY(1); }
+.activity-card:hover {
+  border-color: rgba(var(--primary-rgb), 0.45); transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+}
 .activity-num { font-family: var(--font-mono); font-size: 0.7rem; color: var(--primary); letter-spacing: 0.1em; margin-bottom: 8px; display: block; }
-.activity-emoji { font-size: 2.4rem; flex-shrink: 0; }
+.activity-emoji { font-size: 2.4rem; flex-shrink: 0; transition: transform 0.45s var(--ease-out); }
+.activity-card:hover .activity-emoji { transform: scale(1.14) rotate(6deg); }
 .activity-body h3 { font-size: 1.6rem; margin-bottom: 12px; text-transform: none; letter-spacing: 0; }
 .activity-body p { color: var(--text-dim); margin-bottom: 16px; }
 .activity-bullets { list-style: none; display: grid; gap: 8px; }
-.activity-bullets li { font-size: 0.9rem; color: var(--text-dim); padding-left: 20px; position: relative; }
-.activity-bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--primary); }
+.activity-bullets li { font-size: 0.9rem; color: var(--text-dim); padding-left: 20px; position: relative; transition: color var(--fast), transform var(--fast); }
+.activity-bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--primary); transition: transform var(--fast); }
+.activity-bullets li:hover { color: var(--text); transform: translateX(3px); }
 
 /* ── Events ───────────────────────────────────────────────────────────── */
 .event-list { display: grid; gap: 20px; }
 .event-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
   padding: 28px 32px; display: grid; grid-template-columns: 110px 1fr auto; gap: 28px; align-items: center;
+  position: relative; overflow: hidden;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.event-card::before {
+  content: '';
+  position: absolute; top: 0; bottom: 0; left: 0; width: 3px;
+  background: var(--primary);
+  transform: scaleY(0); transform-origin: 50% 50%;
+  transition: transform 0.4s var(--ease-out);
+}
+.event-card:hover::before { transform: scaleY(1); }
+.event-card:hover {
+  border-color: rgba(var(--primary-rgb), 0.42); transform: translateX(6px);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.45);
 }
 .event-date { text-align: center; border-right: 1px solid var(--border); padding-right: 24px; }
 .event-date .month { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--primary); }
-.event-date .day { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; }
+.event-date .day { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; transition: transform var(--transition); }
+.event-card:hover .event-date .day { transform: scale(1.1); }
 .event-body h3 { font-size: 1.4rem; margin-bottom: 6px; text-transform: none; letter-spacing: 0; }
 .event-meta { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-dim); font-size: 0.85rem; font-family: var(--font-mono); margin-bottom: 10px; }
 .event-desc { color: var(--text-dim); font-size: 0.95rem; }
 .event-tag {
   align-self: start; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.08em;
   border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; color: var(--text-dim); white-space: nowrap;
+  transition: border-color var(--fast), transform var(--fast);
 }
+.event-card:hover .event-tag { transform: translateY(-2px); }
 .event-type-ap { border-color: rgba(255,180,0,0.4); color: #ffb400; }
 .event-type-exam { border-color: rgba(255,60,60,0.4); color: #ff6060; }
 .event-type-special { border-color: rgba(120,180,255,0.4); color: #78b4ff; }
@@ -255,24 +681,68 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 @media (max-width: 640px) {
   .event-card { grid-template-columns: 70px 1fr; }
   .event-tag { grid-column: 1 / -1; justify-self: start; }
+  .event-card:hover { transform: none; }
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
 footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: center; color: var(--text-dim); font-size: 0.9rem; }
 .footer-links { display: flex; justify-content: center; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
-.footer-links a { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; }
+.footer-links a {
+  position: relative;
+  font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-dim); text-decoration: none;
+  transition: color var(--fast);
+}
+.footer-links a::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.28s var(--ease-out);
+}
 .footer-links a:hover { color: var(--primary); }
+.footer-links a:hover::after { transform: scaleX(1); }
+.footer-links a.is-finance:hover { color: var(--finance); }
 
 /* ── Reveal on scroll ─────────────────────────────────────────────────── */
-/* Content is visible by default. The fade-up animation only applies once
-   the tiny inline script in <head> confirms JS actually ran (adds .js to
-   <html>) — so if an external script ever fails to load or gets blocked,
-   nothing on the page stays stuck invisible. */
-.js .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.js .reveal.visible { opacity: 1; transform: translateY(0); }
+/* Content is visible by default. The fade-up animation only applies once the
+   inline script in <head> confirms JS actually ran (adds .js to <html>) — so
+   if an external script ever fails to load or gets blocked, nothing on the
+   page stays stuck invisible.
+   That flag is set in <head> rather than in site.js so it lands before first
+   paint; setting it at the end of <body> made every .reveal element render
+   fully visible and then snap to opacity 0 as site.js executed.
+   --reveal-delay is set per-element by site.js so siblings cascade instead of
+   all firing at once. */
+.js .reveal {
+  opacity: 0; transform: translateY(30px);
+  transition:
+    opacity 0.8s var(--ease-out) var(--reveal-delay, 0s),
+    transform 0.8s var(--ease-out) var(--reveal-delay, 0s);
+  will-change: opacity, transform;
+}
+.js .reveal.visible { opacity: 1; transform: translateY(0); will-change: auto; }
+
+/* Directional variants for anything that shouldn't just rise. */
+.js .reveal-left  { opacity: 0; transform: translateX(-40px); transition: opacity 0.8s var(--ease-out) var(--reveal-delay, 0s), transform 0.8s var(--ease-out) var(--reveal-delay, 0s); }
+.js .reveal-right { opacity: 0; transform: translateX(40px);  transition: opacity 0.8s var(--ease-out) var(--reveal-delay, 0s), transform 0.8s var(--ease-out) var(--reveal-delay, 0s); }
+.js .reveal-scale { opacity: 0; transform: scale(0.94);       transition: opacity 0.8s var(--ease-out) var(--reveal-delay, 0s), transform 0.8s var(--ease-out) var(--reveal-delay, 0s); }
+.js .reveal-left.visible, .js .reveal-right.visible { opacity: 1; transform: translateX(0); }
+.js .reveal-scale.visible { opacity: 1; transform: scale(1); }
 
 /* ── Loading state (shared) ──────────────────────────────────────────── */
-.loading-msg { text-align: center; color: var(--text-dim); font-family: var(--font-mono); font-size: 0.8rem; padding: 60px 0; }
+.loading-msg {
+  text-align: center; color: var(--text-dim); font-family: var(--font-mono); font-size: 0.8rem; padding: 60px 0;
+}
+.loading-msg::after {
+  content: ''; display: inline-block; width: 1ch; text-align: left;
+  animation: loading-dots 1.4s steps(4, end) infinite;
+}
+@keyframes loading-dots {
+  0%   { content: ''; }
+  25%  { content: '.'; }
+  50%  { content: '..'; }
+  75%  { content: '...'; }
+}
 
 /* ── Responsive ───────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
@@ -283,4 +753,28 @@ footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: cente
   .update-post { padding: 32px 24px; }
   .activity-card { flex-direction: column; }
   .event-card { padding: 22px 20px; }
+  section { padding: 70px 0; }
+  .section-header { margin-bottom: 40px; }
+  .card { padding: 28px; }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
+/* Everything above is decorative. If the visitor has asked the OS to reduce
+   motion, drop it all rather than just shortening it — including the marquee
+   and the hero video, which loop forever and are the worst offenders. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee-content { animation: none; transform: none; }
+  .grid-lines { animation: none; }
+  .hero-video video { display: none; }
+  .js .reveal, .js .reveal-left, .js .reveal-right, .js .reveal-scale {
+    opacity: 1 !important; transform: none !important;
+  }
+  .scroll-cue span.line { animation: none; opacity: 0.6; }
 }

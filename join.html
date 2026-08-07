@@ -25,9 +25,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/site.css" />
 
+  <!-- Sets the flag that gates every entry animation in site.css. It runs here,
+       before first paint, rather than in site.js at the end of <body> — there it
+       ran after the page had already painted, so .reveal elements flashed in at
+       full opacity and then snapped to invisible before fading back. If this
+       script is ever blocked, the class is never added and everything simply
+       renders in its plain, fully-visible state. -->
+  <script>document.documentElement.classList.add('js');</script>
+
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body data-page="join">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <nav>
     <div class="container nav-inner">
@@ -41,6 +51,7 @@
         <li><a href="/updates.html" data-nav="updates">Updates</a></li>
         <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
         <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
         <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
       </ul>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
@@ -136,7 +147,7 @@
           <h3>Just Want Updates?</h3>
           <p>Not ready to fill anything out? Follow along instead. We post what's actually happening in the room — no fluff, just the real day-to-day.</p>
           <div style="margin-top:20px;">
-            <a href="https://instagram.com/lmhstech" target="_blank" class="btn-secondary" style="border-color: #E1306C; color: #E1306C;">@LMHSTECH ON INSTAGRAM</a>
+            <a href="https://instagram.com/lakemaryhstech" target="_blank" class="btn-secondary" style="border-color: #E1306C; color: #E1306C;">@LAKEMARYHSTECH ON INSTAGRAM</a>
           </div>
         </div>
       </div>
@@ -154,7 +165,8 @@
         <a href="/gallery.html">Gallery</a>
         <a href="/events.html">Events</a>
         <a href="/join.html">Join In</a>
-        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
       </div>
       <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
     </div>

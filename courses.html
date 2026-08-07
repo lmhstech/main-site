@@ -23,8 +23,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/site.css" />
+
+  <!-- Sets the flag that gates every entry animation in site.css. It runs here,
+       before first paint, rather than in site.js at the end of <body> — there it
+       ran after the page had already painted, so .reveal elements flashed in at
+       full opacity and then snapped to invisible before fading back. If this
+       script is ever blocked, the class is never added and everything simply
+       renders in its plain, fully-visible state. -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-page="courses">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <nav>
     <div class="container nav-inner">
@@ -38,6 +48,7 @@
         <li><a href="/updates.html" data-nav="updates">Updates</a></li>
         <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
         <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
         <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
       </ul>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
@@ -105,6 +116,37 @@
       </div>
     </section>
 
+    <section id="finance">
+      <div class="section-header">
+        <div class="mono">// NOT EVERYTHING HERE IS CODE</div>
+        <h2 class="section-title">ALSO IN THIS DEPARTMENT</h2>
+      </div>
+      <div class="finance-panel reveal">
+        <div class="mono">// SEPARATE SITE</div>
+        <h2>PERSONAL FINANCE &amp; MONEY MANAGEMENT</h2>
+        <p>
+          The other half of what this department teaches: the money side. Budgeting, credit, taxes,
+          paychecks, loans, and what compounding actually does over forty years — the things you'll
+          need the week you turn eighteen, whether or not you ever write a line of code.
+          The course has its own site with its own materials.
+        </p>
+        <div class="finance-topics">
+          <span class="tag">BUDGETING</span>
+          <span class="tag">CREDIT &amp; DEBT</span>
+          <span class="tag">TAXES</span>
+          <span class="tag">SAVING</span>
+          <span class="tag">INVESTING</span>
+          <span class="tag">PAYCHECKS</span>
+        </div>
+        <div class="finance-actions">
+          <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="btn-primary btn-finance">
+            VISIT THE FINANCE SITE <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <span class="finance-host">finance.lmhstech.com — opens in a new tab</span>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -117,7 +159,8 @@
         <a href="/gallery.html">Gallery</a>
         <a href="/events.html">Events</a>
         <a href="/join.html">Join In</a>
-        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
       </div>
       <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
     </div>
@@ -153,9 +196,9 @@
           </div>
         </div>`).join('');
 
-      document.querySelectorAll('.reveal').forEach(el2 => {
-        if (el2.getBoundingClientRect().top < window.innerHeight) el2.classList.add('visible');
-      });
+      // Hand the freshly-injected cards to the shared observer, which handles
+      // both the "already on screen" case and the staggered cascade.
+      if (window.revealNewContent) window.revealNewContent(el);
     }
     loadActivities();
   </script>

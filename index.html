@@ -15,6 +15,7 @@
              style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
              font-src   https://fonts.gstatic.com;
              img-src    'self' data: https: blob:;
+             media-src  'self';
              connect-src 'self' https://main-api.lmhstech.com https://settings-api.lmhstech.com https://challenges.cloudflare.com https://cloudflareinsights.com https://static.cloudflareinsights.com;
              frame-src  https://challenges.cloudflare.com;
              form-action 'none';" />
@@ -25,9 +26,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/site.css" />
 
+  <!-- Sets the flag that gates every entry animation in site.css. It runs here,
+       before first paint, rather than in site.js at the end of <body> — there it
+       ran after the page had already painted, so .reveal elements flashed in at
+       full opacity and then snapped to invisible before fading back. If this
+       script is ever blocked, the class is never added and everything simply
+       renders in its plain, fully-visible state. -->
+  <script>document.documentElement.classList.add('js');</script>
+
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body data-page="home">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Hero background video. `src` is intentionally absent: site.js attaches it
+       only on a large screen, off a metered connection, with reduce-motion
+       unset — the file is ~18 MB and purely decorative. Everywhere else the
+       gradient underneath stands in, which is what this header looked like
+       before the video existed. -->
+  <div class="hero-video" aria-hidden="true">
+    <video muted loop playsinline preload="none"
+           data-video-src="/media/Video%201%20-%201-240-720p.mp4"></video>
+  </div>
 
   <nav>
     <div class="container nav-inner">
@@ -44,6 +65,7 @@
         <li><a href="/updates.html" data-nav="updates">Updates</a></li>
         <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
         <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
         <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
       </ul>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
@@ -65,6 +87,10 @@
         This is the computer science classroom at Lake Mary High — Python, web dev, AP CS, real drones, and a couple of Raspberry Pis that never seem to stop running. If you like building things that actually work, you're in the right room.
       </p>
       <a href="/join.html#interest-form" class="btn-primary">TELL US WHAT YOU WANT TO LEARN</a>
+      <a href="#courses" class="scroll-cue">
+        <span>SCROLL</span>
+        <span class="line" aria-hidden="true"></span>
+      </a>
     </section>
 
     <div class="marquee">
@@ -116,6 +142,33 @@
       <a href="/courses.html" class="see-more-link">See every course + what's only in this room →</a>
     </section>
 
+    <section id="finance">
+      <div class="finance-panel reveal">
+        <div class="mono">// ANOTHER COURSE, ANOTHER SITE</div>
+        <h2>PERSONAL FINANCE &amp; MONEY MANAGEMENT</h2>
+        <p>
+          Not everything in this department is code. Personal Finance &amp; Money Management covers the
+          things you'll need the week you turn eighteen — budgeting, credit, taxes, paychecks, loans,
+          and what compounding actually does over forty years. It has its own site, built the same way
+          this one was.
+        </p>
+        <div class="finance-topics">
+          <span class="tag">BUDGETING</span>
+          <span class="tag">CREDIT &amp; DEBT</span>
+          <span class="tag">TAXES</span>
+          <span class="tag">SAVING</span>
+          <span class="tag">INVESTING</span>
+          <span class="tag">PAYCHECKS</span>
+        </div>
+        <div class="finance-actions">
+          <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="btn-primary btn-finance">
+            VISIT THE FINANCE SITE <span class="ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <span class="finance-host">finance.lmhstech.com — opens in a new tab</span>
+        </div>
+      </div>
+    </section>
+
     <section id="updates-teaser">
       <div class="section-header">
         <div class="mono">// FROM THE ROOM</div>
@@ -153,13 +206,13 @@
         <h2 class="section-title">INSTAGRAM</h2>
       </div>
       <div class="card reveal" style="text-align: center; border-color: #E1306C;">
-        <div class="mono" style="color: #E1306C; margin-bottom: 16px;">@LMHSTECH</div>
+        <div class="mono" style="color: #E1306C; margin-bottom: 16px;">@LAKEMARYHSTECH</div>
         <h3 style="margin-bottom: 20px;">WE POST THE GOOD STUFF HERE</h3>
         <p style="color: var(--text-dim); max-width: 600px; margin: 0 auto; font-size: 1rem;">
           Project builds, drone flights, whatever's happening in the room that week. Give it a follow if you want to see what we're actually up to.
         </p>
         <div style="margin-top: 30px;">
-          <a href="https://instagram.com/lmhstech" target="_blank" class="btn-secondary" style="border-color: #E1306C; color: #E1306C;">VISIT PROFILE</a>
+          <a href="https://instagram.com/lakemaryhstech" target="_blank" class="btn-secondary" style="border-color: #E1306C; color: #E1306C;">VISIT PROFILE</a>
         </div>
       </div>
     </section>
@@ -176,7 +229,8 @@
         <a href="/gallery.html">Gallery</a>
         <a href="/events.html">Events</a>
         <a href="/join.html">Join In</a>
-        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
       </div>
       <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
     </div>
@@ -198,6 +252,7 @@
               <p style="color:var(--text-dim); margin-bottom:24px;">${escHtml(ru.intro || '')}</p>
               <a href="/updates.html" class="see-more-link" style="margin-top:0;">Read the full update →</a>
             </div>`;
+          if (window.revealNewContent) window.revealNewContent(el);
         } else {
           el.innerHTML = `<p class="mono" style="text-align:center;">No updates posted yet — check back soon.</p>`;
         }
@@ -231,6 +286,10 @@
               ${ev.tag ? `<div class="event-tag event-type-${escHtml(ev.type || 'general')}">${escHtml(ev.tag)}</div>` : '<div></div>'}
             </div>`;
           }).join('') + `<a href="/events.html" class="see-more-link">See the full calendar →</a>`;
+          // These cards carry .reveal but are injected long after the shared
+          // observer ran at DOMContentLoaded — without this they stayed at
+          // opacity 0 permanently.
+          if (window.revealNewContent) window.revealNewContent(list);
         } else {
           list.innerHTML = `<p class="mono" style="text-align:center;">Nothing on the calendar right now — check back soon.</p>`;
         }
@@ -245,8 +304,9 @@
         const gallery = document.getElementById('classroomGallery');
         if (images && images.length) {
           gallery.innerHTML = images.slice(0, 4).map(img => `
-            <div class="gallery-item"><img src="${img.url}" alt="${escHtml(img.caption || 'Room 1-240')}" loading="lazy" /></div>
+            <div class="gallery-item reveal-scale"><img src="${img.url}" alt="${escHtml(img.caption || 'Room 1-240')}" loading="lazy" /></div>
           `).join('');
+          if (window.revealNewContent) window.revealNewContent(gallery);
         } else {
           gallery.innerHTML = `
             <div class="empty-state">

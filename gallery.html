@@ -23,8 +23,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/site.css" />
+
+  <!-- Sets the flag that gates every entry animation in site.css. It runs here,
+       before first paint, rather than in site.js at the end of <body> — there it
+       ran after the page had already painted, so .reveal elements flashed in at
+       full opacity and then snapped to invisible before fading back. If this
+       script is ever blocked, the class is never added and everything simply
+       renders in its plain, fully-visible state. -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 <body data-page="gallery">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <nav>
     <div class="container nav-inner">
@@ -38,6 +48,7 @@
         <li><a href="/updates.html" data-nav="updates">Updates</a></li>
         <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
         <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
         <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
       </ul>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
@@ -70,7 +81,8 @@
         <a href="/gallery.html">Gallery</a>
         <a href="/events.html">Events</a>
         <a href="/join.html">Join In</a>
-        <a href="https://instagram.com/lmhstech" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
       </div>
       <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
     </div>
@@ -85,8 +97,11 @@
         const { images } = await r.json();
         if (images && images.length) {
           gallery.innerHTML = images.map(img => `
-            <div class="gallery-item reveal visible"><img src="${img.url}" alt="${escHtml(img.caption || 'Room 1-240')}" loading="lazy" /></div>
+            <div class="gallery-item reveal-scale"><img src="${img.url}" alt="${escHtml(img.caption || 'Room 1-240')}" loading="lazy" /></div>
           `).join('');
+          // Hand the freshly-injected tiles to the shared observer so they
+          // cascade in instead of appearing all at once.
+          if (window.revealNewContent) window.revealNewContent(gallery);
         } else {
           gallery.innerHTML = `
             <div class="empty-state">
