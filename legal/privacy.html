@@ -88,6 +88,8 @@
             <tr><td>portal.lmhstech.com</td><td>App directory for signed-in students and staff</td><td>Yes</td></tr>
             <tr><td>websites.lmhstech.com</td><td>Website-request intake for teachers and clubs</td><td>Yes</td></tr>
             <tr><td>sandbox-1.lmhstech.com</td><td>Student coding scratch environment</td><td>Yes</td></tr>
+            <tr><td>velri.lmhstech.com</td><td>Coursework platform — lessons, submissions, grades, AI tutor</td><td>Yes</td></tr>
+            <tr><td>llm.lmhstech.com</td><td>Classroom AI tools</td><td>Yes</td></tr>
             <tr><td>finance.lmhstech.com</td><td>Personal Finance course site — static pages only</td><td>No</td></tr>
             <tr><td>status.lmhstech.com</td><td>Uptime page for the above</td><td>No</td></tr>
           </tbody>
@@ -121,6 +123,11 @@
       <h3>If you use the student sandbox (sandbox-1.lmhstech.com)</h3>
       <p>The sandbox stores the code and files you save, plus a personal database on the classroom Raspberry Pi, both keyed to your account. Anything you run or publish there is coursework and is visible to the classroom teacher. Treat it as schoolwork, not as private storage.</p>
 
+      <h3>If you use the coursework platform (velri.lmhstech.com)</h3>
+      <p>This is the one place here that holds work you are graded on. It stores your lesson progress, the code and answers you submit, your grades, quiz results, achievements, your conversations with the AI tutor, and — for academic-integrity checks — periodic snapshots of your code as you write it.</p>
+      <p>All of it is keyed to the same anonymous account identifier as everything else. <strong>Your real name is never sent to the server and is never stored there.</strong> When a teacher needs to see a gradebook with names on it, the name list comes from their own USB drive and is matched to the anonymous IDs <em>in the browser, in memory only</em> — it is not written to the page's storage and never reaches us. Turn off the computer and the connection between name and grade is gone.</p>
+      <p>The AI tutor and lesson generation run on <strong>Google Gemini</strong>, which is the district-approved AI provider. What you type to the tutor is sent to Google to generate a reply.</p>
+
       <h3>Photos and video</h3>
       <p>The gallery and Instagram feed may include photos taken in the classroom. This is covered separately under <a href="/legal/media.html">Photo &amp; Video</a>, including how to have an image removed.</p>
 
@@ -129,7 +136,7 @@
         <li>Email addresses — no app in this estate has a field for one.</li>
         <li>Legal names, student ID numbers, or class schedules.</li>
         <li>Home address, phone number, date of birth, or any government identifier.</li>
-        <li>Grades or any other education record from the district's systems. We are not connected to Skyward, Canvas, or any district database.</li>
+        <li>Any record from the district's systems. We are not connected to Skyward, Canvas, or any district database, and nothing we hold is written back to them. (The coursework platform does keep grades for work done <em>in it</em> — see section 3 — but they are attached to an anonymous ID, not to your name.)</li>
         <li>Location data, biometrics, or payment information.</li>
         <li>Anything used for advertising, profiling, or sale to anyone.</li>
       </ul>
@@ -147,6 +154,7 @@
             <tr><td>Cloudflare (hosting, Workers, D1, KV, R2)</td><td>Runs and stores every site here</td><td>IP address, request metadata, and the data described above</td></tr>
             <tr><td>Cloudflare Turnstile</td><td>Bot filtering on the interest form</td><td>Browser signals for the challenge; no cross-site tracking</td></tr>
             <tr><td>Cloudflare Workers AI</td><td>Drafts developer briefs from website requests</td><td>The text of a submitted website request</td></tr>
+            <tr><td>Google Gemini</td><td>AI tutor and lesson generation in the coursework platform</td><td>The text of what you send the tutor. District-approved provider.</td></tr>
             <tr><td>Google Fonts</td><td>Typefaces used across the sites</td><td>Your IP address and user-agent when a font file is fetched</td></tr>
             <tr><td>Instagram (link only)</td><td>Classroom account we link to</td><td>Nothing until you click through; then Meta's own policy applies</td></tr>
           </tbody>
@@ -166,6 +174,7 @@
             <tr><td>Sign-in sessions</td><td>Until sign-out or expiry, whichever is first</td></tr>
             <tr><td>Sandbox files and databases</td><td>The school year, then cleared between terms</td></tr>
             <tr><td>Website requests and build history</td><td>Kept as a record of the project</td></tr>
+            <tr><td>Coursework, grades, and integrity snapshots</td><td>The school year, in line with the district's records schedule</td></tr>
             <tr><td>Security and admin audit logs</td><td>A limited period, for troubleshooting and misuse investigations</td></tr>
           </tbody>
         </table>
@@ -179,7 +188,8 @@
       <p>These are high school sites and are not directed at children under 13. Accounts are issued by a teacher for coursework in a school setting; we do not knowingly create accounts for children under 13 outside that context. If you believe a younger child has an account here, tell the classroom teacher and it will be removed.</p>
 
       <h2>10. Student records and FERPA</h2>
-      <p>The Family Educational Rights and Privacy Act (FERPA) protects education records. We have deliberately built these apps so they hold as little of that as possible: no names, no emails, no grades, and no connection to district record systems. Where anything we hold is treated as an education record, the district's FERPA procedures apply, and parents and eligible students keep every right FERPA gives them.</p>
+      <p>The Family Educational Rights and Privacy Act (FERPA) protects education records. We have deliberately built these apps to hold as little of that as possible, and to hold none of it under a student's name: no names, no emails, and no connection to district record systems.</p>
+      <p>The coursework platform does hold grades and submitted work, which are education records. Its design keeps them attached to an anonymous identifier rather than to a named student, and the name-to-ID mapping exists only on a teacher's own USB drive and only in browser memory while they are looking at it. Where anything we hold is treated as an education record, the district's FERPA procedures apply, and parents and eligible students keep every right FERPA gives them — including the right to inspect and to request correction. Ask in Room 1-240 to start that.</p>
 
       <h2>11. Your choices</h2>
       <ul>
