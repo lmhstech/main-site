@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessibility — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="Accessibility statement for the Room 1-240 sites — WCAG 2.1 Level AA commitment, known gaps, and how to report a barrier." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="legal">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="https://portal.lmhstech.com" target="_blank" rel="noopener" class="nav-portal">Portal<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+
+    <section class="page-hero">
+      <div class="mono">// <a href="/legal/" style="color:inherit;">LEGAL</a> — ACCESSIBILITY</div>
+      <h1>ACCESSIBILITY</h1>
+      <p>What we've built in, where we currently fall short, and how to tell us something is in your way.</p>
+    </section>
+
+    <div class="legal">
+
+      <div class="legal-meta">
+        <span>Effective <b>August 7, 2026</b></span>
+        <span>Last updated <b>August 7, 2026</b></span>
+        <span>Target <b>WCAG 2.1 Level AA</b></span>
+      </div>
+
+      <div class="legal-callout">
+        <p><strong>The commitment.</strong> These sites should be usable by every student, parent, and staff member, including people using screen readers, keyboard-only navigation, magnification, or reduced-motion settings. We aim to meet <strong>WCAG 2.1 Level AA</strong>. Where we fall short, we want to hear about it and we will fix it.</p>
+      </div>
+
+      <h2>1. Why this page exists</h2>
+      <p>Public schools in the United States have obligations under <strong>Section 504 of the Rehabilitation Act</strong>, <strong>Title II of the Americans with Disabilities Act</strong>, and <strong>Section 508</strong>. The Department of Justice's Title II web accessibility rule sets <strong>WCAG 2.1 Level AA</strong> as the technical standard for web content published by public entities.</p>
+      <p>These are classroom project sites rather than official district sites, but they carry the school's name and are used for coursework, so we hold them to the same standard.</p>
+
+      <h2>2. What we have built in</h2>
+      <ul>
+        <li><strong>Keyboard navigation</strong> — every link, button, and form control is reachable and operable with a keyboard, with a visible focus indicator.</li>
+        <li><strong>Semantic structure</strong> — real headings in order, landmarks (<code>nav</code>, <code>main</code>, <code>footer</code>), and lists marked up as lists, so screen readers can navigate by structure.</li>
+        <li><strong>Text alternatives</strong> — meaningful images carry alt text; decorative images are hidden from assistive technology with <code>aria-hidden</code> or an empty alt.</li>
+        <li><strong>Colour contrast</strong> — body and heading text is checked against the dark background for AA contrast, and colour is never the only way information is conveyed.</li>
+        <li><strong>Reduced motion</strong> — this site is animation-heavy by design. If your system is set to "reduce motion," the marquee, the animated grid, the scroll reveals, and the looping hero video all stop, and content renders in its plain, fully visible state.</li>
+        <li><strong>No motion traps</strong> — nothing flashes more than three times per second, and there is no content that moves without a way to stop it.</li>
+        <li><strong>Resizing</strong> — layouts use relative units and reflow to 320px and to 200% zoom without horizontal scrolling.</li>
+        <li><strong>Forms</strong> — inputs have real labels, and errors are described in text rather than by colour alone.</li>
+        <li><strong>Graceful degradation</strong> — if JavaScript fails to load, content still renders; animations are gated behind a flag that simply never gets set.</li>
+      </ul>
+
+      <h2>3. Where we know we fall short</h2>
+      <p>Being honest about this is more useful than claiming full conformance:</p>
+      <ul>
+        <li><strong>Video captions.</strong> The classroom video on the home page is a silent background loop carrying no information, so it needs no captions. Any future video with speech will need captions before it goes up, and we have not built a captioning workflow yet.</li>
+        <li><strong>Gallery images.</strong> Photo alt text comes from a caption field that an admin fills in. Where a caption has not been written, the alt text falls back to a generic label and does not describe the photo.</li>
+        <li><strong>Student-built projects.</strong> Work in the sandbox and sites built by students in class are learning exercises and have not all been reviewed for accessibility. Accessibility is taught as part of web design, but a student project is not a vetted production site.</li>
+        <li><strong>Third-party components.</strong> The Cloudflare Turnstile widget on the interest form is rendered by Cloudflare, and its accessibility is theirs rather than ours.</li>
+        <li><strong>No formal audit.</strong> This has not been through an independent accessibility audit. It reflects our own testing with keyboard navigation, browser zoom, and screen-reader spot checks.</li>
+      </ul>
+
+      <h2>4. Assistive technology we test against</h2>
+      <p>Testing is done with VoiceOver on macOS and iOS, keyboard-only navigation in Chrome, Firefox, and Safari, browser zoom to 200%, and the operating system's reduce-motion setting. We do not have access to every combination of assistive technology, which is exactly why reports from people who use others are valuable.</p>
+
+      <h2>5. Tell us about a barrier</h2>
+      <p>If any part of these sites is difficult or impossible to use, please tell us. It is treated as a bug, not a complaint.</p>
+      <p>Reports are handled <strong>in person</strong> at <strong>Room 1-240, Lake Mary High School</strong> — ask for the CTE Computer Science teacher. Parents and guardians may also contact the Lake Mary High School front office.</p>
+      <p>It helps if you can tell us the page, what you were trying to do, and what assistive technology or setting you were using — but report it even if you can't. We aim to respond within <strong>five school days</strong> and to fix confirmed barriers as quickly as we reasonably can.</p>
+
+      <h2>6. Getting the content another way</h2>
+      <p>If something here is inaccessible to you and you need the information now, ask in Room 1-240 or at the front office and we will provide it in another format — printed, read aloud, or as plain text.</p>
+
+      <h2>7. Formal complaints</h2>
+      <p>This page covers these classroom project sites only. For a formal accessibility grievance about the school or district, use the Seminole County Public Schools ADA/Section 504 grievance procedure, which is published by the district and is the correct route for anything beyond these pages.</p>
+
+    </div>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/join.html">Join In</a>
+        <a href="/legal/">Legal</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://status.lmhstech.com" target="_blank" rel="noopener">Status</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+</body>
+</html>
