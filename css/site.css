@@ -95,6 +95,70 @@ main.container section:first-child { padding-top: 60px; }
 /* Sits above the fixed background canvas and the hero video layer. */
 main { position: relative; z-index: 1; }
 
+/* ── Preloader ────────────────────────────────────────────────────────── */
+/* Only on the home page, which is the only page with something worth waiting
+   for. It holds the curtain until the hero video actually has frames, so the
+   video is already up and playing the moment the page is revealed.
+   Two safety rails, because a full-screen overlay that never lifts is the
+   worst possible failure here:
+     1. It is scoped to html.js — no JS, no overlay, page renders normally.
+     2. The inline <head> script starts a hard timer that drops .is-loading
+        even if site.js never loads at all. */
+.preloader {
+  position: fixed; inset: 0; z-index: 500;
+  display: grid; place-items: center;
+  background: var(--bg);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 0.6s var(--ease-soft), visibility 0.6s;
+}
+html.js.is-loading .preloader { opacity: 1; visibility: visible; pointer-events: auto; }
+html:not(.js) .preloader { display: none; }
+/* Nothing should scroll behind the curtain. */
+html.js.is-loading body { overflow: hidden; }
+
+.preloader-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px; }
+.preloader-logo {
+  width: 72px; height: 72px;
+  filter: drop-shadow(0 0 22px rgba(var(--primary-rgb), 0.55));
+  animation: preload-pulse 1.8s var(--ease-soft) infinite;
+}
+@keyframes preload-pulse {
+  0%, 100% { transform: scale(1);    opacity: 0.85; }
+  50%      { transform: scale(1.07); opacity: 1; }
+}
+.preloader-title {
+  font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0.16em;
+  color: var(--text);
+}
+.preloader-bar {
+  position: relative; overflow: hidden;
+  width: min(240px, 60vw); height: 3px;
+  background: var(--surface-2); border-radius: 2px;
+}
+.preloader-bar-fill {
+  display: block; width: 100%; height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.3s var(--ease-out);
+}
+/* Shimmer travelling over the bar, so it never reads as frozen while a large
+   chunk of video is buffering between progress events. */
+.preloader-bar::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  transform: translateX(-100%);
+  animation: preload-shimmer 1.4s var(--ease-soft) infinite;
+}
+.preloader-status {
+  font-size: 0.62rem; letter-spacing: 0.22em; color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes preload-shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
 /* ── Scroll progress bar ──────────────────────────────────────────────── */
 .scroll-progress {
   position: fixed; top: 0; left: 0; height: 2px; width: 100%;
@@ -772,7 +836,10 @@ footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: cente
   }
   .marquee-content { animation: none; transform: none; }
   .grid-lines { animation: none; }
-  .hero-video video { display: none; }
+  /* The hero video still loads and still shows — site.js just leaves it
+     paused on its first frame rather than looping. Hiding it outright would
+     mean reduce-motion visitors never see the header at all. */
+  .preloader-logo, .preloader-bar::after { animation: none; }
   .js .reveal, .js .reveal-left, .js .reveal-right, .js .reveal-scale {
     opacity: 1 !important; transform: none !important;
   }

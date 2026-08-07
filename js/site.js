@@ -65,24 +65,89 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { passive: true });
   onScroll();
 
-  // ── Hero background video ───────────────────────────────────────────────
-  // The source is attached here rather than in the markup so we can decline to
-  // download it at all. It's an 18 MB file and it is purely decorative, so it
-  // is skipped on small screens, on metered/save-data connections, and when
-  // reduce-motion is set. The gradient behind it is the fallback in every one
-  // of those cases, which is exactly what the page looked like before.
+  // ── Preloader + hero background video ───────────────────────────────────
+  // The curtain stays up until the video has enough buffered to start, so it
+  // is already playing the moment the page is revealed rather than fading in
+  // a few seconds later.
+  //
+  // The video now loads unconditionally — no screen-size or save-data opt-out.
+  // It is an ~18 MB file, so on a phone over cellular that is a real download;
+  // a smaller mobile encode swapped in via <source media="..."> would be the
+  // fix if that ever becomes a complaint.
   const heroVideo = document.querySelector('[data-video-src]');
-  if (heroVideo) {
-    const tooSmall = window.matchMedia('(max-width: 700px)').matches;
-    const conn = navigator.connection;
-    const saveData = !!(conn && (conn.saveData || /2g/.test(conn.effectiveType || '')));
+  const preloader = document.getElementById('preloader');
+  const fillEl    = document.getElementById('preloaderFill');
+  const statusEl  = document.getElementById('preloaderStatus');
+  const root      = document.documentElement;
 
-    if (!REDUCED_MOTION && !tooSmall && !saveData) {
+  if (preloader) {
+    let done = false;
+    let creep = 0;          // floor that keeps the bar moving between events
+    let creepTimer = null;
+    let pageLoaded = document.readyState === 'complete';
+
+    const setProgress = (pct) => {
+      pct = Math.max(0, Math.min(100, pct));
+      if (fillEl) fillEl.style.transform = `scaleX(${pct / 100})`;
+      if (statusEl) statusEl.textContent = pct >= 100 ? 'READY' : `LOADING ${Math.round(pct)}%`;
+    };
+
+    // How close the video is to being playable. We only need the opening
+    // seconds buffered, not the whole file — waiting for the full 18 MB would
+    // leave the curtain up for far longer than anyone will sit through.
+    const videoFraction = () => {
+      if (!heroVideo) return 1;
+      if (heroVideo.readyState >= 3) return 1;           // HAVE_FUTURE_DATA
+      const buf = heroVideo.buffered;
+      if (buf && buf.length && heroVideo.duration) {
+        const need = Math.min(heroVideo.duration, 6);
+        return Math.min(buf.end(buf.length - 1) / need, 1);
+      }
+      return 0;
+    };
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearInterval(creepTimer);
+      setProgress(100);
+      // Let the bar visibly land on 100 before lifting the curtain.
+      setTimeout(() => root.classList.remove('is-loading'), 240);
+    };
+
+    const tick = () => {
+      if (done) return;
+      const pct = (pageLoaded ? 30 : 0) + 70 * videoFraction();
+      setProgress(Math.max(pct, creep));
+      if (pageLoaded && videoFraction() >= 1) finish();
+    };
+
+    creepTimer = setInterval(() => { creep = Math.min(creep + 1.2, 88); tick(); }, 140);
+    window.addEventListener('load', () => { pageLoaded = true; tick(); });
+    // Backstop inside site.js, in addition to the one in the <head>: never
+    // hold the page for more than 9s no matter what the network is doing.
+    setTimeout(finish, 9000);
+
+    if (heroVideo) {
+      ['progress', 'loadeddata', 'canplay', 'canplaythrough'].forEach(ev =>
+        heroVideo.addEventListener(ev, tick));
       heroVideo.addEventListener('loadeddata', () => heroVideo.classList.add('is-ready'), { once: true });
-      // If the file 404s or the codec isn't supported, leave the gradient up
-      // rather than fading in an empty black box.
-      heroVideo.addEventListener('error', () => heroVideo.classList.remove('is-ready'), { once: true });
-      heroVideo.src = heroVideo.dataset.videoSrc;
+      // If the file 404s or the codec is unsupported, drop the curtain anyway
+      // and leave the gradient up rather than revealing an empty black box.
+      heroVideo.addEventListener('error', () => {
+        heroVideo.classList.remove('is-ready');
+        finish();
+      }, { once: true });
+    }
+    tick();
+  }
+
+  if (heroVideo) {
+    heroVideo.preload = 'auto';
+    heroVideo.src = heroVideo.dataset.videoSrc;
+    // Under reduce-motion the video still loads and still shows — it just sits
+    // on its first frame instead of looping.
+    if (!REDUCED_MOTION) {
       // Safari/iOS can still refuse autoplay even when muted; a rejected
       // promise here is not an error worth surfacing.
       const attempt = heroVideo.play();

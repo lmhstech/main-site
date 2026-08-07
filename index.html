@@ -31,22 +31,39 @@
        ran after the page had already painted, so .reveal elements flashed in at
        full opacity and then snapped to invisible before fading back. If this
        script is ever blocked, the class is never added and everything simply
-       renders in its plain, fully-visible state. -->
-  <script>document.documentElement.classList.add('js');</script>
+       renders in its plain, fully-visible state.
+       `is-loading` raises the preloader; site.js drops it once the hero video
+       has frames. The timer below is a hard failsafe for the case where
+       site.js itself never loads (404, blocked, offline) — without it a
+       full-screen overlay would sit there forever. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js', 'is-loading');
+      setTimeout(function () { d.classList.remove('is-loading'); }, 10000);
+    })();
+  </script>
 
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body data-page="home">
 
+  <div class="preloader" id="preloader" role="status" aria-live="polite">
+    <div class="preloader-inner">
+      <img src="/fl_logo_lakemary.png" class="preloader-logo" alt="" />
+      <div class="preloader-title">ROOM 1-240</div>
+      <div class="preloader-bar"><span class="preloader-bar-fill" id="preloaderFill"></span></div>
+      <div class="preloader-status mono" id="preloaderStatus">LOADING</div>
+    </div>
+  </div>
+
   <div class="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Hero background video. `src` is intentionally absent: site.js attaches it
-       only on a large screen, off a metered connection, with reduce-motion
-       unset — the file is ~18 MB and purely decorative. Everywhere else the
-       gradient underneath stands in, which is what this header looked like
-       before the video existed. -->
+  <!-- Hero background video. `src` is attached by site.js rather than sitting
+       in the markup so the preloader can watch its buffering progress and hold
+       the curtain until it is playable. -->
   <div class="hero-video" aria-hidden="true">
-    <video muted loop playsinline preload="none"
+    <video muted loop playsinline preload="auto"
            data-video-src="/media/Video%201%20-%201-240-720p.mp4"></video>
   </div>
 
