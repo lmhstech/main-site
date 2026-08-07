@@ -311,6 +311,29 @@ html:not(.js) nav { background: rgba(5,5,5,0.85); border-bottom-color: var(--bor
 .nav-ext:hover { background: rgba(var(--finance-rgb), 0.10) !important; }
 .nav-ext:hover .ext-arrow { transform: translate(2px, -2px); }
 
+/* Portal (portal.lmhstech.com). Also off-site, so it gets the same arrow
+   treatment as Finance — an off-site jump should always look like one — but in
+   the site's own red rather than the finance accent, because it is ours.
+   Boxed like the Join In call to action: for a student arriving here to reach
+   their apps, this is the thing they came for. */
+.nav-portal {
+  color: var(--primary) !important;
+  border: 1px solid rgba(var(--primary-rgb), 0.45);
+  white-space: nowrap; flex-shrink: 0;
+  transition: background var(--fast), color var(--fast), box-shadow var(--fast), transform var(--fast);
+}
+.nav-portal::after { display: none; }
+.nav-portal .ext-arrow {
+  display: inline-block; margin-left: 5px; font-size: 0.85em;
+  transition: transform var(--fast);
+}
+.nav-portal:hover {
+  background: var(--primary) !important; color: #fff !important;
+  box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.35);
+  transform: translateY(-1px);
+}
+.nav-portal:hover .ext-arrow { transform: translate(2px, -2px); }
+
 .nav-toggle {
   display: none; background: none; border: none; color: var(--text);
   font-size: 1.6rem; cursor: pointer; padding: 4px 8px; line-height: 1;
