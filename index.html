@@ -16,7 +16,7 @@
              font-src   https://fonts.gstatic.com;
              img-src    'self' data: https: blob:;
              media-src  'self';
-             connect-src 'self' https://main-api.lmhstech.com https://settings-api.lmhstech.com https://challenges.cloudflare.com https://cloudflareinsights.com https://static.cloudflareinsights.com;
+             connect-src 'self' https://telemetry.lmhstech.com https://main-api.lmhstech.com https://settings-api.lmhstech.com https://challenges.cloudflare.com https://cloudflareinsights.com https://static.cloudflareinsights.com;
              frame-src  https://challenges.cloudflare.com;
              form-action 'none';" />
 
@@ -25,6 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/site.css" />
+  <script src="/js/telemetry.js"></script>
 
   <!-- Sets the flag that gates every entry animation in site.css. It runs here,
        before first paint, rather than in site.js at the end of <body> — there it
