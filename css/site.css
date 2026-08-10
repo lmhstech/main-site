@@ -24,6 +24,12 @@
   --finance:     #FFB400;
   --finance-rgb: 255, 180, 0;
 
+  /* "We are open for requests" on websites.html. Green because that line is a
+     status, not branding — in red it reads as another headline and gets
+     skimmed past, which is the one thing it cannot afford. */
+  --open:        #4ADE80;
+  --open-rgb:    74, 222, 128;
+
   --font-display: 'Bebas Neue', sans-serif;
   --font-body:    'Rajdhani', sans-serif;
   --font-mono:    'Space Mono', monospace;
@@ -342,7 +348,10 @@ html:not(.js) nav { background: rgba(5,5,5,0.85); border-bottom-color: var(--bor
 .nav-toggle:hover { color: var(--primary); transform: scale(1.1); }
 .nav-toggle:active { transform: scale(0.94); }
 
-@media (max-width: 980px) {
+/* Drawer breakpoint. Raised from 980px when Websites became the ninth link:
+   the full bar needs ~1060px to lay out, so between 980 and 1060 the links
+   were overflowing the container rather than wrapping. */
+@media (max-width: 1080px) {
   .nav-links {
     position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0;
     flex-direction: column; justify-content: flex-start; align-items: stretch;
@@ -372,6 +381,8 @@ html:not(.js) nav { background: rgba(5,5,5,0.85); border-bottom-color: var(--bor
   .nav-links.open li:nth-child(5) { transition-delay: 0.21s; }
   .nav-links.open li:nth-child(6) { transition-delay: 0.25s; }
   .nav-links.open li:nth-child(7) { transition-delay: 0.29s; }
+  .nav-links.open li:nth-child(8) { transition-delay: 0.33s; }
+  .nav-links.open li:nth-child(9) { transition-delay: 0.37s; }
 }
 
 /* ── Page header (subpages) ──────────────────────────────────────────── */
@@ -608,6 +619,27 @@ html:not(.js) .finance-panel::before { transform: scaleX(1); }
   color: rgba(255, 210, 120, 0.95);
 }
 .finance-panel:hover .finance-topics .tag { background: rgba(var(--finance-rgb), 0.10); color: rgba(255, 210, 120, 0.95); }
+/* Same panel shape, in the site's own red. The amber belongs to the off-site
+   Finance link; a panel about something we do here should not borrow it. This
+   has to be a class rather than an inline background override, because the top
+   rule and the corner glow are ::before/::after and an inline style cannot
+   reach either of them. */
+.finance-panel.is-primary {
+  background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.09), transparent 55%), var(--surface);
+  border-color: rgba(var(--primary-rgb), 0.28);
+}
+.finance-panel.is-primary::before {
+  background: linear-gradient(90deg, var(--primary), rgba(var(--primary-rgb), 0.15), transparent);
+}
+.finance-panel.is-primary::after {
+  background: radial-gradient(circle, rgba(var(--primary-rgb), 0.13), transparent 65%);
+}
+.finance-panel.is-primary:hover {
+  border-color: rgba(var(--primary-rgb), 0.55);
+  box-shadow: 0 22px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(var(--primary-rgb), 0.18);
+}
+.finance-panel.is-primary .mono { color: var(--primary); }
+
 .finance-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
 .finance-host {
   font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
@@ -867,6 +899,150 @@ footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: cente
     opacity: 1 !important; transform: none !important;
   }
   .scroll-cue span.line { animation: none; opacity: 0.6; }
+}
+
+/* ── Website requests (websites.html) ─────────────────────────────────────
+   The one page on this site whose job is to get somebody to send an email,
+   so the three "who you are → where to write" routes are the loudest thing
+   on it and everything else is supporting material. */
+
+/* Open/closed strip. Green rather than the site red on purpose: red here is
+   the brand colour and reads as decoration, and "are you taking requests?"
+   is the single question this page has to answer above the fold. */
+.status-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px;
+  padding: 20px 26px; margin: 0 auto; max-width: 900px;
+  background: linear-gradient(135deg, rgba(var(--open-rgb), 0.10), transparent 60%), var(--surface);
+  border: 1px solid rgba(var(--open-rgb), 0.32);
+  border-radius: 10px;
+}
+.status-strip .status-label {
+  font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--open); font-weight: 700;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.status-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: var(--open);
+  box-shadow: 0 0 0 0 rgba(var(--open-rgb), 0.6);
+  animation: status-pulse 2.4s var(--ease-soft) infinite;
+  flex-shrink: 0;
+}
+@keyframes status-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(var(--open-rgb), 0.55); }
+  70%  { box-shadow: 0 0 0 12px rgba(var(--open-rgb), 0); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--open-rgb), 0); }
+}
+.status-strip p { color: var(--text-dim); font-size: 1rem; margin: 0; flex: 1; min-width: 260px; }
+@media (prefers-reduced-motion: reduce) { .status-dot { animation: none; } }
+
+/* Routes ── who you are decides which address you write to. */
+.route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+.route-card {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 36px;
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.route-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), transparent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform 0.5s var(--ease-out);
+}
+.route-card:hover::before { transform: scaleX(1); }
+.route-card:hover {
+  border-color: rgba(var(--primary-rgb), 0.5); transform: translateY(-5px);
+  box-shadow: 0 18px 42px rgba(0,0,0,0.5);
+}
+.route-role {
+  align-self: flex-start;
+  font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase;
+  background: rgba(var(--primary-rgb), 0.12); color: var(--primary);
+  border: 1px solid rgba(var(--primary-rgb), 0.3);
+  padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+}
+.route-card h3 { font-size: 1.7rem; margin-bottom: 12px; text-transform: none; letter-spacing: 0; }
+.route-card > p { color: var(--text-dim); font-size: 0.98rem; line-height: 1.6; margin-bottom: 22px; }
+/* Pushes the address block to the bottom edge so the buttons line up across
+   the row even when the descriptions are different lengths. */
+.route-mail { margin-top: auto; display: grid; gap: 10px; }
+.route-note {
+  font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.06em;
+  color: var(--text-dim); line-height: 1.6; margin-top: 14px;
+}
+.route-note b { color: var(--text); }
+
+/* The address itself is the call to action — shown in full rather than hidden
+   behind the word "email", because plenty of people will copy it by hand or
+   read it off a projector instead of clicking. */
+.mail-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px 18px; border-radius: 6px; text-decoration: none;
+  background: var(--bg); border: 1px solid var(--border-hi);
+  font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.02em;
+  color: var(--text);
+  /* `anywhere` rather than `break-all`: an address only splits when the box is
+     genuinely too narrow for it, instead of at whatever character happens to
+     land on the edge. */
+  overflow-wrap: anywhere; min-width: 0;
+  transition: border-color var(--fast), background var(--fast), transform var(--fast), color var(--fast);
+}
+.mail-btn .mail-go { color: var(--primary); flex-shrink: 0; transition: transform var(--fast); }
+.mail-btn:hover {
+  border-color: var(--primary); background: var(--surface-2); transform: translateY(-2px);
+}
+.mail-btn:hover .mail-go { transform: translateX(3px); }
+.mail-btn.is-preferred { border-color: rgba(var(--primary-rgb), 0.55); background: rgba(var(--primary-rgb), 0.07); }
+/* Sits under the address rather than inside the button. In a three-across card
+   the address, a badge and the arrow do not fit on one line, and the address is
+   the thing that must never be broken up to make room for a label. */
+.mail-hint {
+  display: block;
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--primary);
+}
+
+/* Numbered process. The counter lives in CSS so the steps can be reordered in
+   the markup without renumbering anything by hand. */
+.steps { counter-reset: step; display: grid; gap: 18px; }
+.step {
+  counter-increment: step;
+  position: relative; padding: 26px 28px 26px 84px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  transition: border-color var(--fast), transform var(--fast), background var(--fast);
+}
+.step::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute; left: 28px; top: 24px;
+  font-family: var(--font-display); font-size: 1.9rem; line-height: 1;
+  color: var(--primary); opacity: 0.75;
+  transition: opacity var(--fast), transform var(--fast);
+}
+.step:hover { border-color: rgba(var(--primary-rgb), 0.4); transform: translateX(6px); background: #0b0b0b; }
+.step:hover::before { opacity: 1; transform: scale(1.08); }
+.step h3 { font-size: 1.3rem; margin-bottom: 8px; text-transform: none; letter-spacing: 0; }
+.step p { color: var(--text-dim); font-size: 0.97rem; }
+
+/* Plain "bring this with you" list. */
+.checklist { list-style: none; display: grid; gap: 12px; max-width: 760px; }
+.checklist li {
+  position: relative; padding-left: 30px; color: var(--text-dim); font-size: 1rem; line-height: 1.6;
+  transition: color var(--fast);
+}
+.checklist li::before {
+  content: '✓'; position: absolute; left: 0; top: 0;
+  font-family: var(--font-mono); font-size: 0.85rem; color: var(--primary);
+}
+.checklist li:hover { color: var(--text); }
+.checklist b { color: var(--text); font-weight: 700; }
+
+@media (max-width: 768px) {
+  .route-card { padding: 28px 24px; }
+  .step { padding: 22px 20px 22px 68px; }
+  .step::before { left: 20px; font-size: 1.6rem; }
+  .status-strip { padding: 18px 20px; }
 }
 
 /* ── Legal pages ──────────────────────────────────────────────────────────
