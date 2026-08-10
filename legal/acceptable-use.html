@@ -66,7 +66,7 @@
 
       <div class="legal-meta">
         <span>Effective <b>August 7, 2026</b></span>
-        <span>Last updated <b>August 7, 2026</b></span>
+        <span>Last updated <b>August 10, 2026</b></span>
         <span>Applies to <b>every signed-in app</b></span>
       </div>
 
@@ -75,7 +75,7 @@
       </div>
 
       <h2>1. Where these rules apply</h2>
-      <p>Every service that requires a sign-in: <strong>auth</strong>, <strong>portal</strong>, <strong>websites</strong>, <strong>sandbox-1</strong>, the classroom AI tools, and any internal app reached through the portal. They also apply to classroom hardware — the lab Raspberry Pis, the drones, and the lab machines.</p>
+      <p>Every service that requires a sign-in: <strong>auth</strong>, <strong>portal</strong>, <strong>websites</strong> (including the notes on a request), <strong>sandbox-1</strong>, <strong>telemetry</strong>, the classroom AI tools, and any internal app reached through the portal. They also apply to classroom hardware — the lab Raspberry Pis, the drones, and the lab machines.</p>
 
       <h2>2. What these systems are for</h2>
       <p>Coursework, class projects, and learning to build software. That is a wide licence — experimenting, breaking your own things, and building something nobody assigned you are all encouraged and are the reason the sandbox exists.</p>
@@ -105,7 +105,9 @@
         <li>Payment card or financial account details.</li>
         <li>Anything a teacher gave you in confidence.</li>
       </ul>
-      <p>This applies to website requests too — describe the project, not the people.</p>
+      <p>This applies to website requests too — describe the project, not the people. It applies just as much to the <strong>notes thread</strong> on a request, which is the part people forget: a note is a message box, it feels like a chat, and it is stored permanently with the project and readable by staff. If you would not put it in the original request, do not put it in a note.</p>
+      <p>None of these systems scan or block what you type. Nothing stops you pasting a student's name into a note — the only thing preventing it is you reading this and not doing it.</p>
+      <p>If confidential information does end up in one of these systems, that is a mistake to report, not to hide. Tell the classroom teacher and it can be removed. Reporting it promptly is treated as the honest mistake it usually is.</p>
 
       <h2>6. Using the AI tools</h2>
       <p>The classroom AI tools are for learning. When you use them:</p>
@@ -138,6 +140,11 @@
 
       <h2>11. Monitoring</h2>
       <p>These are school systems on a school network. Assume your activity is logged and that a teacher or administrator can review anything you store or run here. Admin actions and sign-ins are recorded in an audit log. There is no expectation of privacy in classroom accounts.</p>
+      <p>Two specific things worth knowing, because they surprise people:</p>
+      <ul>
+        <li><strong>When an app crashes, it reports itself.</strong> Every app here sends unhandled errors to <a href="https://telemetry.lmhstech.com" rel="noopener">telemetry.lmhstech.com</a> automatically — the error, the stack trace, and which app it came from. That is there to fix bugs, not to watch you, and reports are scrubbed of anything that looks personal. See the <a href="/legal/privacy.html">privacy policy</a> for exactly what a report contains.</li>
+        <li><strong>Some of this goes on a screen.</strong> Room 1-240 runs wallboards showing current errors and project progress. Anyone in the room can read them, which includes visitors. Error titles and project names show up there; stack traces and account identifiers do not.</li>
+      </ul>
 
       <h2>12. When rules are broken</h2>
       <p>Depending on what happened, the response may be a conversation, loss of sandbox access, account suspension, referral through the school's discipline process under the district technology policy and student code of conduct, or — for anything illegal — referral to law enforcement. Honest mistakes reported promptly are treated very differently from deliberate misuse.</p>
