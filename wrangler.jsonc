@@ -1,0 +1,25 @@
+{
+  // The main site was previously deployed from an ad-hoc working directory with
+  // no committed config, so nothing in this repo recorded how lmhstech.com was
+  // served. That is fixed here: this file is now the record.
+  //
+  // PAUSED STATE. `./public` holds only the under-construction page. The real
+  // site is in `./site-backup/` and is not served. See RESTORE.md to undo.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lmhstech",
+  "compatibility_date": "2026-08-11",
+
+  "assets": {
+    "directory": "./public",
+    // Every path resolves to the single page, so no old URL survives as a 404
+    // that hints at what used to be here.
+    "not_found_handling": "single-page-application"
+  },
+
+  "routes": [
+    { "pattern": "lmhstech.com", "custom_domain": true },
+    { "pattern": "www.lmhstech.com", "custom_domain": true }
+  ],
+
+  "observability": { "enabled": true }
+}
