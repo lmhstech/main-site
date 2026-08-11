@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docs — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="Guides, policies and reference material from Room 1-240 at Lake Mary High School. Everything here is public — no sign-in needed." />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <!-- connect-src gains websites.lmhstech.com: the list of documents lives in
+       that Worker's database, and this page fetches it the same way the home
+       page fetches events from main-api. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src 'self' https://websites.lmhstech.com https://telemetry.lmhstech.com https://main-api.lmhstech.com https://settings-api.lmhstech.com https://cloudflareinsights.com https://static.cloudflareinsights.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+  <script src="/js/telemetry.js"></script>
+
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body data-page="docs">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/websites.html" data-nav="websites">Websites</a></li>
+        <li><a href="https://portal.lmhstech.com" target="_blank" rel="noopener" class="nav-portal">Portal<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+
+    <section class="page-hero" style="padding-bottom: 20px;">
+      <div class="mono">// DOCUMENTATION</div>
+      <h1>DOCS</h1>
+      <p>
+        Guides, policies and reference material from Room 1-240 — everything public in one place.
+        No sign-in needed for anything on this page.
+      </p>
+    </section>
+
+    <section id="docs-content" style="padding-top: 20px;">
+      <div class="loading-msg">Loading documents...</div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/websites.html">Websites</a>
+        <a href="/join.html">Join In</a>
+        <a href="/legal/">Legal</a>
+        <a href="/docs.html">Docs</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://status.lmhstech.com" target="_blank" rel="noopener">Status</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    // The list lives in the websites Worker's database, where an admin edits it
+    // at websites.lmhstech.com/docs/manage. This page is static, so it fetches
+    // — the same shape as the events and updates loaders on the home page.
+    const DOCS_API = 'https://websites.lmhstech.com/api/docs';
+
+    async function loadDocs() {
+      const el = document.getElementById('docs-content');
+
+      let links;
+      try {
+        const res = await fetch(DOCS_API);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        ({ links } = await res.json());
+      } catch (e) {
+        // A failure here is a failure to reach another one of our own services,
+        // so it says so and points at status rather than pretending the list is
+        // empty — "no documents" and "could not load documents" are different
+        // facts and only one of them is worth waiting out.
+        el.innerHTML = `
+          <div class="empty-state">
+            <div class="mono" style="margin-bottom:20px;">// COULDN'T LOAD</div>
+            <h3>THE DOCUMENT LIST IS NOT ANSWERING</h3>
+            <p>That is on us, not on you. Try again in a moment, or check
+               <a href="https://status.lmhstech.com" target="_blank" rel="noopener" style="color:var(--primary);">status.lmhstech.com</a>.</p>
+          </div>`;
+        return;
+      }
+
+      if (!links || !links.length) {
+        el.innerHTML = `
+          <div class="empty-state">
+            <div class="mono" style="margin-bottom:20px;">// NOTHING PUBLISHED YET</div>
+            <h3>NO DOCUMENTS YET</h3>
+            <p>Nothing has been published here so far. Check back — or ask in Room 1-240 for what you are looking for.</p>
+          </div>`;
+        return;
+      }
+
+      // Grouped by category. The API returns them already ordered by category,
+      // then by the hand-set order, so this is a walk rather than a sort.
+      const groups = [];
+      links.forEach((l) => {
+        const last = groups[groups.length - 1];
+        if (last && last.category === l.category) last.items.push(l);
+        else groups.push({ category: l.category, items: [l] });
+      });
+
+      // Built as strings but every field goes through escHtml (from site.js) —
+      // these are admin-entered values arriving over the network, and this page
+      // is the one place they become markup.
+      el.innerHTML = groups.map((g) => `
+        <div class="section-header" style="margin-bottom:24px;">
+          <h2 class="section-title" style="font-size:2.4rem;">${escHtml(g.category)}</h2>
+        </div>
+        <div class="legal-index" style="margin-bottom:56px;">
+          ${g.items.map((l) => `
+            <a href="${escHtml(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer">
+              <div class="mono">${escHtml(hostOf(l.url))} ↗</div>
+              <h3>${escHtml(l.title)}</h3>
+              ${l.description ? `<p>${escHtml(l.description)}</p>` : ''}
+            </a>`).join('')}
+        </div>`).join('');
+
+      if (window.revealNewContent) window.revealNewContent(el);
+    }
+
+    function hostOf(url) {
+      try { return new URL(url).hostname; } catch (e) { return 'link'; }
+    }
+
+    // The Worker already refuses anything that is not http/https when an admin
+    // saves it. This is the second check, on the other side of the network:
+    // this page turns a stored string into an href, so it does not get to
+    // assume the string was validated somewhere else.
+    function safeUrl(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.toString() : '#';
+      } catch (e) {
+        return '#';
+      }
+    }
+
+    loadDocs();
+  </script>
+</body>
+</html>
