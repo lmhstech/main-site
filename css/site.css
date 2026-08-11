@@ -886,7 +886,14 @@ footer { padding: 60px 0; border-top: 1px solid var(--border); text-align: cente
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    /* Delays have to go too, not just durations. The staggered entrances hold
+       their from-state (opacity 0) for the length of the delay regardless of
+       how short the animation itself is — so without this a reduce-motion
+       visitor watched the page headings pop in a quarter of a second late,
+       which is exactly the jarring thing the setting is asking us not to do. */
+    animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
   .marquee-content { animation: none; transform: none; }

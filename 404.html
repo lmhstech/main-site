@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page not found — Room 1-240 | Lake Mary High School</title>
+  <meta name="description" content="That page does not exist on lmhstech.com. Here is where everything else lives." />
+  <meta name="robots" content="noindex, follow" />
+
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self';
+             script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com;
+             style-src  'self' 'unsafe-inline' https://fonts.googleapis.com;
+             font-src   https://fonts.gstatic.com;
+             img-src    'self' data: https: blob:;
+             connect-src 'self' https://telemetry.lmhstech.com https://cloudflareinsights.com https://static.cloudflareinsights.com;
+             form-action 'none';" />
+
+  <link rel="icon" type="image/png" href="/fl_logo_lakemary.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+  <script src="/js/telemetry.js"></script>
+
+  <!-- Same pre-paint flag as every other page. It matters more here than most:
+       a 404 that renders blank because a script did not load is a dead end on
+       top of a dead end. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <style>
+    /* The 404 mark, reusing the hero's outline treatment so this reads as the
+       same site rather than a server error page from somewhere else. */
+    .err-code {
+      font-family: var(--font-display);
+      font-size: clamp(6rem, 22vw, 15rem);
+      line-height: 0.82;
+      -webkit-text-stroke: 2px var(--text);
+      color: transparent;
+      opacity: 0.28;
+      margin-bottom: 10px;
+      transition: opacity 0.6s var(--ease-out), -webkit-text-stroke-color 0.6s var(--ease-out);
+    }
+    .err-code:hover { opacity: 0.5; -webkit-text-stroke-color: var(--primary); }
+
+    /* The path the visitor actually asked for. Filled in by the script below,
+       and left empty if that never runs — an empty box says nothing, which is
+       better than a box saying "undefined". */
+    .err-path {
+      font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);
+      word-break: break-all; margin-top: 18px; min-height: 1.2em;
+    }
+    .err-path b { color: var(--primary); font-weight: 400; }
+  </style>
+</head>
+<body data-page="404">
+
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="/" class="nav-brand">
+        <img src="/fl_logo_lakemary.png" class="ram-logo" alt="LMHS Rams" />
+        <div class="nav-title"><small>LAKE MARY HIGH SCHOOL</small><span>ROOM 1-240</span></div>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/" data-nav="home">Home</a></li>
+        <li><a href="/courses.html" data-nav="courses">Courses</a></li>
+        <li><a href="/updates.html" data-nav="updates">Updates</a></li>
+        <li><a href="/gallery.html" data-nav="gallery">Gallery</a></li>
+        <li><a href="/events.html" data-nav="events">Events</a></li>
+        <li><a href="/websites.html" data-nav="websites">Websites</a></li>
+        <li><a href="https://portal.lmhstech.com" target="_blank" rel="noopener" class="nav-portal">Portal<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="nav-ext">Finance<span class="ext-arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="/join.html" data-nav="join" class="nav-cta">Join In</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
+  </nav>
+
+  <div class="bg-canvas"><div class="grid-lines"></div></div>
+
+  <main class="container">
+
+    <section class="page-hero" style="padding-bottom: 20px;">
+      <div class="mono">// ERROR 404</div>
+      <div class="err-code" aria-hidden="true">404</div>
+      <h1>PAGE NOT FOUND</h1>
+      <p>
+        That page isn't here. It may have been renamed, it may never have existed, or something
+        on this site is linking to the wrong place — which is worth telling us about.
+      </p>
+      <div class="err-path" id="errPath"></div>
+    </section>
+
+    <section style="padding-top: 20px;">
+      <div class="section-header">
+        <div class="mono">// TRY ONE OF THESE</div>
+        <h2 class="section-title">WHERE THINGS ARE</h2>
+      </div>
+
+      <!-- .legal-index is the site's existing "grid of link cards" component.
+           Reused rather than duplicated; the name is historical. -->
+      <div class="legal-index">
+        <a href="/">
+          <div class="mono">// 01</div>
+          <h3>Home</h3>
+          <p>The classroom, the courses, what is happening in Room 1-240 right now.</p>
+        </a>
+        <a href="/courses.html">
+          <div class="mono">// 02</div>
+          <h3>Courses</h3>
+          <p>Every course taught in the room, and what you actually build in each one.</p>
+        </a>
+        <a href="/websites.html">
+          <div class="mono">// 03</div>
+          <h3>Website Requests</h3>
+          <p>We build sites for classes, clubs and teams. Who to email to get started.</p>
+        </a>
+        <a href="/events.html">
+          <div class="mono">// 04</div>
+          <h3>Events</h3>
+          <p>What is coming up — exams, trips, showcases and deadlines.</p>
+        </a>
+        <a href="/join.html">
+          <div class="mono">// 05</div>
+          <h3>Join In</h3>
+          <p>Tell us what you want to learn next year, or how to get into the room.</p>
+        </a>
+        <a href="/legal/">
+          <div class="mono">// 06</div>
+          <h3>Legal</h3>
+          <p>Privacy, terms, acceptable use, accessibility and photo policy.</p>
+        </a>
+      </div>
+
+      <div class="finance-actions" style="margin-top: 40px;">
+        <a href="/" class="btn-primary">BACK TO THE HOME PAGE</a>
+        <span class="finance-host">Or check <a href="https://status.lmhstech.com" target="_blank" rel="noopener" style="color:var(--primary);">status.lmhstech.com</a> if a site seems down</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <span class="footer-year"></span> Lake Mary High School — Room 1-240 CTE Computer Science</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/courses.html">Courses</a>
+        <a href="/updates.html">Updates</a>
+        <a href="/gallery.html">Gallery</a>
+        <a href="/events.html">Events</a>
+        <a href="/websites.html">Websites</a>
+        <a href="/join.html">Join In</a>
+        <a href="/legal/">Legal</a>
+        <a href="https://websites.lmhstech.com/docs" target="_blank" rel="noopener">Docs</a>
+        <a href="https://finance.lmhstech.com" target="_blank" rel="noopener" class="is-finance">Personal Finance ↗</a>
+        <a href="https://status.lmhstech.com" target="_blank" rel="noopener">Status</a>
+        <a href="https://instagram.com/lakemaryhstech" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="mono" style="margin-top:16px; font-size:0.6rem;">Built by the students who use it.</div>
+    </div>
+  </footer>
+
+  <script src="/js/site.js"></script>
+  <script>
+    // Show the visitor the path they actually asked for. Built with
+    // textContent, never innerHTML — location.pathname is attacker-controlled
+    // text, and writing it as markup is the classic way a 404 page becomes an
+    // XSS vector on every site that has one.
+    (function () {
+      var el = document.getElementById('errPath');
+      if (!el) return;
+      var label = document.createElement('span');
+      label.textContent = 'Requested: ';
+      var path = document.createElement('b');
+      path.textContent = location.pathname + location.search;
+      el.appendChild(label);
+      el.appendChild(path);
+    })();
+  </script>
+</body>
+</html>
